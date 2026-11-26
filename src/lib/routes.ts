@@ -24,6 +24,10 @@ export function companiesPath(query: CompaniesQuery = {}): string {
   return qs ? `/companies?${qs}` : "/companies";
 }
 
+export function rankingsPath(ranking: string, range: string, panelRange = range): string {
+  return `/rankings?${new URLSearchParams({ ranking, range, panelRange })}`;
+}
+
 /** Añade/actualiza el parámetro `range` conservando la ruta. */
 export function withRange(path: string, range: string): string {
   const [base, query = ""] = path.split("?");

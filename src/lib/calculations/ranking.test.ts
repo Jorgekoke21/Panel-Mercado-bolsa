@@ -1,5 +1,6 @@
 import type { SecurityMarketSnapshot } from "@/domain/market-data";
 import type { RankingDefinition } from "@/domain/ranking";
+import { dashboardRankings } from "@/config/rankings";
 import { metricValue, rankRows } from "./ranking";
 import { testSnapshot } from "./test-snapshot";
 
@@ -31,6 +32,13 @@ describe("rankRows", () => {
 
   it("sorts ascending and applies the limit", () => {
     expect(rankRows(rows, def({ direction: "asc", limit: 1 })).map((r) => r.row.ticker)).toEqual(["BBB"]);
+  });
+
+  it("keeps only gains or losses in the dashboard rankings, including with a full-list limit", () => {
+    const [gainers, losers] = dashboardRankings("1D", 100);
+    const withFlat = [...rows, { ticker: "FLAT", snapshot: snapshot({ returns: { "1D": 0 } }) }];
+    expect(rankRows(withFlat, gainers).map(({ row }) => row.ticker)).toEqual(["AAA", "CCC"]);
+    expect(rankRows(withFlat, losers).map(({ row }) => row.ticker)).toEqual(["BBB"]);
   });
 
   it("ranks by other metrics", () => {

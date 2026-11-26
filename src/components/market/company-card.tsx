@@ -19,10 +19,10 @@ export function CompanyCard({ row, range, locale = DEFAULT_LOCALE }: { row: Mark
         <span className="font-mono text-xs font-semibold text-fg">{row.ticker}</span>
         <PerformanceBadge value={s?.returns[range]} label={timeRangeLabel(locale, range)} className="text-2xs" />
       </div>
-      <div className="truncate text-2xs text-fg-secondary" title={row.summary.companyName}>
+      <div className="text-xs leading-snug text-fg-secondary" title={row.summary.companyName}>
         {row.summary.companyName}
       </div>
-      <div className="num flex justify-between font-mono text-[10px] text-fg-muted">
+      <div className="num flex flex-wrap justify-between gap-2 font-mono text-xs text-fg-muted">
         <span>{formatPrice(s?.price, row.summary.currency, locale)}</span>
         <span>{formatCompact(s?.marketCap, row.summary.currency, locale)}</span>
       </div>

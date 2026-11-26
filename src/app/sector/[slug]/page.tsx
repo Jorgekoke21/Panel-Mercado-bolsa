@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DetailGroup } from "@/components/entity/detail-disclosure";
 import { EntityHeader } from "@/components/entity/entity-header";
 import { EntityGrid, EntityPage } from "@/components/entity/entity-page";
 import {
   BreadthSection,
   ComponentsSection,
-  NewsSection,
+  EntityContext,
   PerformanceSection,
-  WorldContextSection,
 } from "@/components/entity/sections";
 import { CompanyTable } from "@/components/market/company-table";
 import { GroupFundamentalsPanel } from "@/components/market/group-fundamentals-panel";
@@ -20,7 +20,6 @@ import { formatMoneyAggregate } from "@/components/market/sector-card";
 import { TimeRangeSelector } from "@/components/market/time-range-selector";
 import { DataProvenanceBadge } from "@/components/states/data-provenance-badge";
 import { EmptyState } from "@/components/states/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import { Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { ComparisonPanel } from "@/components/market/comparison-panel";
@@ -62,33 +61,26 @@ export default async function SectorPage({ params, searchParams }: PageProps<"/s
   return (
     <EntityPage>
       <EntityHeader
-        kind="sector"
+
         locale={locale}
         title={classificationLabel(locale, sector.name)}
         code={`${sector.taxonomyCode} ${sector.code}`}
         crumbs={[]}
-        badges={<Badge variant="outline">{sector.taxonomyCode} {locale === "es" ? "sector" : "sector"}</Badge>}
         meta={
           <>
             <span>{formatInteger(stats.performance.count, locale)} {locale === "es" ? "valores" : "securities"}</span>
             <span>{formatInteger(data.industryGroups.length, locale)} {locale === "es" ? "grupos de industrias" : "industry groups"}</span>
             <span>{formatInteger(industryCount, locale)} {locale === "es" ? "industrias" : "industries"}</span>
-            <span>
-              {locale === "es" ? "Capitalización bursátil agregada:" : "Aggregate market cap:"} <span className="num font-mono text-fg-secondary">{formatMoneyAggregate(stats.performance.marketCap, locale)}</span>{" "}
-              {provenance.isDemo ? (
-                <span className="text-demo">(demo)</span>
-              ) : (
-                <span className="text-fg-muted" title={locale === "es" ? "Solo se suman capitalizaciones verificadas; los valores sin capitalización verificada se excluyen y no se estiman." : "Sum of verified security market caps only; securities without a verified cap are excluded, never estimated."}>
-                  ({locale === "es" ? "solo capitalizaciones verificadas" : "verified caps only"})
-                </span>
-              )}
+            <span title={locale === "es" ? "Suma de capitalizaciones verificadas" : "Sum of verified market caps"}>
+              {locale === "es" ? "Capitalización" : "Market cap"} · {formatMoneyAggregate(stats.performance.marketCap, locale)}
             </span>
+            <DataProvenanceBadge provenance={provenance} />
           </>
         }
         aside={
           <>
             <PerformanceBadge value={stats.performance.capWeighted[range]} variant="pill" arrow label={timeRangeLabel(locale, range)} className="text-sm" />
-            <TimeRangeSelector current={range} basePath={sectorPath(sector.slug)} />
+            <TimeRangeSelector current={range} basePath={sectorPath(sector.slug)} label={locale === "es" ? "Periodo de las métricas" : "Metrics period"} wrap />
           </>
         }
       />
@@ -102,17 +94,19 @@ export default async function SectorPage({ params, searchParams }: PageProps<"/s
           <EntityGrid
             main={
               <>
-                <PerformanceSection
-                  provenance={provenance}
-                  locale={locale}
-                  badges={<SyntheticBadge methodology="cap_weight" />}
-                  lines={[
-                    { label: classificationLabel(locale, sector.name), detail: locale === "es" ? "Índice sintético de MarketRadar · ponderado por capitalización (capitalizaciones del cierre anterior)" : "MarketRadar synthetic index · cap weight (previous-close caps)", returns: stats.performance.capWeighted, emphasis: true },
-                    { label: `${classificationLabel(locale, sector.name)} (${locale === "es" ? "ponderación igual" : "equal weight"})`, detail: locale === "es" ? "Índice sintético de MarketRadar · ponderación igual (rebalanceo diario)" : "MarketRadar synthetic index · equal weight (daily rebalance)", returns: stats.performance.equalWeighted },
-                  ]}
-                  note={locale === "es" ? "Una gran diferencia entre rendimientos ponderados por capitalización e igualitarios indica que unas pocas empresas grandes impulsan el sector." : "A large gap between cap- and equal-weighted returns means a few large companies are driving the sector."}
-                />
-                <ComparisonPanel title={locale === "es" ? `Índice ${classificationLabel(locale, sector.name)} de MarketRadar frente a componentes del S&P 500` : `MarketRadar ${sector.name} index vs S&P 500 constituents`} data={comparison} />
+                <ComparisonPanel title={locale === "es" ? "Rendimiento comparado" : "Relative performance"} data={comparison} />
+                <DetailGroup label={locale === "es" ? "Todos los periodos" : "All periods"}>
+                  <PerformanceSection
+                    provenance={provenance}
+                    locale={locale}
+                    title={locale === "es" ? "Rendimiento por ponderación" : "Returns by weighting"}
+                    badges={<SyntheticBadge methodology="cap_weight" />}
+                    lines={[
+                      { label: classificationLabel(locale, sector.name), detail: locale === "es" ? "Capitalización del cierre anterior" : "Previous-close market caps", returns: stats.performance.capWeighted, emphasis: true },
+                      { label: `${classificationLabel(locale, sector.name)} (${locale === "es" ? "ponderación igual" : "equal weight"})`, detail: locale === "es" ? "Rebalanceo diario" : "Daily rebalance", returns: stats.performance.equalWeighted },
+                    ]}
+                  />
+                </DetailGroup>
               </>
             }
             aside={
@@ -149,11 +143,13 @@ export default async function SectorPage({ params, searchParams }: PageProps<"/s
             }
           />
 
-          <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,25rem),1fr))] gap-2">
-            {data.rankings.map((ranking) => (
-              <RankingTable key={ranking.definition.id} ranking={ranking} provenance={provenance} showSector={false} locale={locale} />
-            ))}
-          </div>
+          <DetailGroup label="Rankings">
+            <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,25rem),1fr))] gap-2">
+              {data.rankings.map((ranking) => (
+                <RankingTable key={ranking.definition.id} ranking={ranking} provenance={provenance} showSector={false} locale={locale} />
+              ))}
+            </div>
+          </DetailGroup>
 
           <ComponentsSection
             title={messages.navigation.companies}
@@ -176,7 +172,7 @@ export default async function SectorPage({ params, searchParams }: PageProps<"/s
         </>
       )}
 
-      <EntityGrid main={<WorldContextSection kind="sector" name={classificationLabel(locale, sector.name)} impacts={context.impacts} locale={locale} />} aside={<NewsSection name={classificationLabel(locale, sector.name)} events={context.events} href={context.newsHref} locale={locale} />} />
+      <EntityContext kind="sector" name={classificationLabel(locale, sector.name)} events={context.events} impacts={context.impacts} href={context.newsHref} locale={locale} />
     </EntityPage>
   );
 }

@@ -111,6 +111,7 @@ export interface EventCardVM {
   articleCount: number;
   independentSources: number;
   official: boolean;
+  reviewRequired?: boolean;
   confidence: NewsEvent["confidence"];
   confidenceLabel: "High" | "Medium" | "Low";
   importance: number;
@@ -188,6 +189,7 @@ export function toCardVM(ctx: NewsWebContext, e: NewsEvent, reactions: MarketRea
     articleCount: e.articleCount,
     independentSources: e.independentSources,
     official: e.hasOfficialSource,
+    reviewRequired: e.reviewRequired,
     confidence: e.confidence,
     confidenceLabel: confidenceLabel(e.confidence.score),
     importance: e.importance,
@@ -284,7 +286,7 @@ function countNodes(ctx: NewsWebContext, events: readonly NewsEvent[], re: RegEx
     .map(([node, events]) => ({ node, label: ctx.label(node), href: ctx.href(node), events }));
 }
 
-export async function getWorldPulse(repos: Repositories, options: { view: PulseView; now?: Date; windowDays?: number; node?: string | null }): Promise<WorldPulseData> {
+export async function getWorldPulse(repos: Repositories, options: { view: PulseView; now?: Date; windowDays?: number; node?: string | null; eventLimit?: number }): Promise<WorldPulseData> {
   const now = options.now ?? new Date();
   const windowDays = options.windowDays ?? 7;
   const ctx = await getNewsWebContext(repos);
@@ -297,7 +299,7 @@ export async function getWorldPulse(repos: Repositories, options: { view: PulseV
   ]);
   const ranked = [...all].sort((a, b) => pulseScore(b, now) - pulseScore(a, now));
   const counts = Object.fromEntries(PULSE_VIEWS.map((v) => [v, ranked.filter((e) => inView(e, v)).length])) as Record<PulseView, number>;
-  const selected = ranked.filter((e) => inView(e, options.view)).slice(0, 36);
+  const selected = ranked.filter((e) => inView(e, options.view)).slice(0, options.eventLimit ?? 36);
   const reactions = await marketReactions(ctx, selected);
   const families = new Map<EventFamily, number>();
   for (const e of all) families.set(eventTypeDef(e.type).family, (families.get(eventTypeDef(e.type).family) ?? 0) + 1);
@@ -377,7 +379,7 @@ export async function getEventDetail(repos: Repositories, id: string, now: Date 
       .slice(0, 6)
       .map((x) => toCardVM(ctx, x.c));
   }
-  const ai = await repos.news.getAiOutput(`event:${event.id}`, "event_analysis");
+  const ai = event.reviewRequired ? null : await repos.news.getAiOutput(`event:${event.id}`, "event_analysis");
   return {
     card,
     sources: sources.map((s) => ({ ...s, tierLabel: TIER_LABELS[s.tier] })),

@@ -8,7 +8,9 @@ import { SupabaseNewsRepository } from "./supabase/supabase-news-repository";
 import { RealFirstMarketDataRepository, SupabaseMarketDataRepository } from "./supabase/supabase-market-data-repository";
 import { SupabasePriceHistoryRepository } from "./supabase/supabase-price-history-repository";
 import { SupabaseReferenceRepository } from "./supabase/supabase-reference-repository";
+import { SupabaseBusinessRepository } from "./supabase/supabase-business-repository";
 import type { Repositories } from "@/services/market-rows";
+import { SupabaseCommodityRepository } from "./supabase/supabase-commodity-repository";
 
 /**
  * Composition root: único lugar que decide qué implementación usa cada repositorio.
@@ -28,6 +30,8 @@ export const getRepositories = cache(
       fundamentals: new SupabaseFundamentalsRepository(db),
       groupIndices: new SupabaseGroupIndexRepository(db),
       news: new SupabaseNewsRepository(db),
+      business: new SupabaseBusinessRepository(db),
+      commodities: new SupabaseCommodityRepository(db),
     };
   },
 );

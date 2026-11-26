@@ -14,7 +14,7 @@ export class OllamaTranslateGemmaProvider implements TranslationProvider {
   readonly id = "ollama-translategemma";
   readonly batchSize = 1;
   readonly version: string;
-  constructor(private readonly model: string, private readonly baseUrl: string, private readonly fetcher: typeof fetch = fetch, private readonly timeoutMs = 15_000) {
+  constructor(private readonly model: string, private readonly baseUrl: string, private readonly fetcher: typeof fetch = fetch, private readonly timeoutMs = 15_000, private readonly extraInstructions = "") {
     this.version = model;
   }
 
@@ -27,7 +27,7 @@ export class OllamaTranslateGemmaProvider implements TranslationProvider {
       const response = await this.fetcher(new URL("/api/chat", this.baseUrl), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: this.model, stream: false, keep_alive: -1, messages: [{ role: "user", content: prompt }], options: { temperature: 0 } }),
+        body: JSON.stringify({ model: this.model, stream: false, keep_alive: -1, messages: [{ role: "user", content: this.extraInstructions ? `${this.extraInstructions}\n\n${prompt}` : prompt }], options: { temperature: 0 } }),
         signal: AbortSignal.timeout(this.timeoutMs),
         cache: "no-store",
       });

@@ -5,6 +5,7 @@ import type { ConfidenceBreakdown, EntityLink, EventSource, EventType, ImpactHyp
 import type { Move, NodeKey } from "@/knowledge/types";
 import { eventStatus } from "@/news/assemble";
 import { refreshConfidence } from "@/news/confidence";
+import { NEWS_CLUSTER_VERSION } from "@/news/cluster";
 import type { MarketRadarSupabase } from "./server-client";
 
 function fail(operation: string, error: { message: string }): never {
@@ -12,7 +13,9 @@ function fail(operation: string, error: { message: string }): never {
 }
 
 const EVENT_COLUMNS =
-  "id, fingerprint, event_type, secondary_types, title, summary, summary_origin, first_seen_at, last_seen_at, article_count, independent_sources, has_official_source, confidence, confidence_breakdown, importance, contradictory, unconfirmed, polarity, languages, moves, representative_article_id";
+  "id, fingerprint, rule_version, event_type, secondary_types, title, summary, summary_origin, first_seen_at, last_seen_at, article_count, independent_sources, has_official_source, confidence, confidence_breakdown, importance, contradictory, unconfirmed, polarity, languages, moves, representative_article_id";
+
+const PUBLISHABLE = `rule_version.eq.${NEWS_CLUSTER_VERSION},article_count.eq.1,and(has_official_source.eq.false,article_count.lte.25)`;
 
 // UUID filters are encoded in the URL; keep requests below the local gateway's URI limit.
 const EVENT_QUERY_BATCH_SIZE = 100;
@@ -20,6 +23,7 @@ const EVENT_QUERY_BATCH_SIZE = 100;
 interface EventRow {
   id: string;
   fingerprint: string;
+  rule_version: string;
   event_type: string;
   secondary_types: string[];
   title: string;
@@ -50,9 +54,12 @@ export class SupabaseNewsRepository implements NewsRepository {
   private toEvent(row: EventRow, links: EntityLink[], impacts: ImpactHypothesis[], representative?: { language: string | null; url: string; publisher: string }): NewsEvent {
     const now = this.now();
     const breakdown = refreshConfidence(row.confidence_breakdown as ConfidenceBreakdown, row.last_seen_at, now);
+    const reviewRequired = row.rule_version !== NEWS_CLUSTER_VERSION
+      && (row.article_count > 25 || (row.has_official_source && row.article_count > 1));
     return {
       id: row.id,
       fingerprint: row.fingerprint,
+      reviewRequired,
       type: row.event_type as EventType,
       secondaryTypes: row.secondary_types as EventType[],
       title: row.title,
@@ -66,15 +73,15 @@ export class SupabaseNewsRepository implements NewsRepository {
       lastSeenAt: row.last_seen_at,
       articleCount: row.article_count,
       independentSources: row.independent_sources,
-      hasOfficialSource: row.has_official_source,
+      hasOfficialSource: row.has_official_source && !reviewRequired && !!representative,
       confidence: breakdown,
       importance: Number(row.importance),
       contradictory: row.contradictory,
       unconfirmed: row.unconfirmed,
       languages: row.languages,
-      links,
-      impacts,
-      moves: (row.moves as { node: NodeKey; move: Move; evidence: string }[]) ?? [],
+      links: reviewRequired ? [] : links,
+      impacts: reviewRequired ? [] : impacts,
+      moves: reviewRequired ? [] : (row.moves as { node: NodeKey; move: Move; evidence: string }[]) ?? [],
       polarity: Math.sign(row.polarity) as -1 | 0 | 1,
     };
   }
@@ -123,7 +130,7 @@ export class SupabaseNewsRepository implements NewsRepository {
   }
 
   async listEvents(query: EventQuery): Promise<NewsEvent[]> {
-    let q = this.db.from("news_events").select(EVENT_COLUMNS).neq("fingerprint", "pending");
+    let q = this.db.from("news_events").select(EVENT_COLUMNS).neq("fingerprint", "pending").or(PUBLISHABLE);
     if (query.since) q = q.gte("last_seen_at", query.since);
     if (query.types?.length) q = q.in("event_type", [...query.types]);
     if (query.minImportance !== undefined) q = q.gte("importance", query.minImportance);
@@ -146,7 +153,7 @@ export class SupabaseNewsRepository implements NewsRepository {
     if (ids.length === 0) return [];
     const out: EventRow[] = [];
     for (let i = 0; i < ids.length; i += EVENT_QUERY_BATCH_SIZE) {
-      let q = this.db.from("news_events").select(EVENT_COLUMNS).in("id", ids.slice(i, i + EVENT_QUERY_BATCH_SIZE)).neq("fingerprint", "pending");
+      let q = this.db.from("news_events").select(EVENT_COLUMNS).in("id", ids.slice(i, i + EVENT_QUERY_BATCH_SIZE)).neq("fingerprint", "pending").or(PUBLISHABLE);
       if (query.since) q = q.gte("last_seen_at", query.since);
       if (query.types?.length) q = q.in("event_type", [...query.types]);
       if (query.minImportance !== undefined) q = q.gte("importance", query.minImportance);
@@ -160,7 +167,7 @@ export class SupabaseNewsRepository implements NewsRepository {
 
   async getEvent(id: string): Promise<{ event: NewsEvent; sources: EventSource[] } | null> {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-    const { data, error } = await this.db.from("news_events").select(EVENT_COLUMNS).eq("id", id).maybeSingle();
+    const { data, error } = await this.db.from("news_events").select(EVENT_COLUMNS).eq("id", id).neq("fingerprint", "pending").maybeSingle();
     if (error) fail("news.getEvent", error);
     if (!data) return null;
     const [event] = await this.hydrate([data as EventRow]);

@@ -5,7 +5,7 @@ import type { TimeRange } from "@/domain/time-range";
  * Registro de rankings. Los de rendimiento dependen del periodo seleccionado.
  * Fase 3 añadirá Revenue Growth, EPS Growth, FCF Yield, ROIC… como nuevas entradas.
  */
-export function marketRankings(range: TimeRange, limit = 10): RankingDefinition[] {
+export function marketRankings(range: TimeRange, limit = 10): [RankingDefinition, RankingDefinition, ...RankingDefinition[]] {
   return [
     {
       id: "top-gainers",
@@ -82,6 +82,11 @@ export function marketRankings(range: TimeRange, limit = 10): RankingDefinition[
       filter: "new52wLow",
     },
   ];
+}
+
+export function dashboardRankings(range: TimeRange, limit = 10): [RankingDefinition, RankingDefinition, ...RankingDefinition[]] {
+  const [gainers, losers, ...others] = marketRankings(range, limit);
+  return [{ ...gainers, filter: "positiveReturn" }, { ...losers, filter: "negativeReturn" }, ...others];
 }
 
 /** Subconjunto compacto para páginas de sector/industria. */

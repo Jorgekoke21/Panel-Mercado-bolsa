@@ -97,11 +97,13 @@ async function fetchWikipedia(source: WikipediaSource, pinnedRevision?: number):
 
 async function main() {
   const pinned = process.argv.includes("--pinned");
+  const constituentsOnly = process.argv.includes("--constituents-only");
   const previous = existsSync(MANIFEST_PATH) ? readManifest(MANIFEST_PATH) : null;
   if (pinned && !previous) throw new Error("--pinned requires an existing manifest");
 
   const fetched: DatasetManifestEntry[] = [];
   for (const source of WIKIPEDIA_SOURCES) {
+    if (constituentsOnly && source.key !== "wikipedia-sp500-constituents") continue;
     const pinnedRevision = pinned
       ? previous?.datasets.find((d) => d.key === source.key)?.wikipedia?.revisionId
       : undefined;

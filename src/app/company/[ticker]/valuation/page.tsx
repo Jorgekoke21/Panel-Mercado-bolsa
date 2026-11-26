@@ -1,13 +1,12 @@
-import { SecSourceBadge, SecSourceNote } from "@/components/market/sec-source-note";
-import { DataProvenanceBadge } from "@/components/states/data-provenance-badge";
+import { SecSourceNote } from "@/components/market/sec-source-note";
 import { EmptyState } from "@/components/states/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { DetailGroup } from "@/components/entity/detail-disclosure";
 import { Panel } from "@/components/ui/panel";
 import { getRepositories } from "@/data/registry";
 import type { RatioResult, RatioStatus } from "@/lib/calculations/ratios";
 import { formatCompact, formatNumber, formatPercent } from "@/lib/format";
 import { getValuationView } from "@/services/company-fundamentals";
-import { loadCompanyHeader } from "../load";
+import { loadCompanyWithHistory } from "../load";
 import { getServerMessages } from "@/i18n/server";
 import { financialTerm } from "@/i18n/domain";
 
@@ -39,7 +38,7 @@ const GROUPS: { id: RatioResult["group"]; title: string }[] = [
 export default async function CompanyValuationPage({ params }: PageProps<"/company/[ticker]/valuation">) {
   const { locale, messages } = await getServerMessages();
   const { ticker } = await params;
-  const header = await loadCompanyHeader(ticker);
+  const header = await loadCompanyWithHistory(ticker);
   const data = await getValuationView(getRepositories(), header.security, header.realMarketData);
 
   if (!data.profile) {
@@ -62,14 +61,6 @@ export default async function CompanyValuationPage({ params }: PageProps<"/compa
           <Panel
             key={g.id}
             title={financialTerm(locale, g.title)}
-            actions={
-              <>
-                <Badge variant="outline" title={locale === "es" ? "MarketRadar calcula todos los ratios; ninguno se copia de un proveedor de datos." : "Every ratio is calculated by MarketRadar; none is copied from a data vendor."}>
-                  {locale === "es" ? "Calculado" : "Calculated"}
-                </Badge>
-                {g.id === "valuation" && header.realMarketData && <DataProvenanceBadge provenance={header.realMarketData.provenance} />}
-              </>
-            }
           >
             <dl className="px-2.5 py-1">
               {data.ratios
@@ -90,7 +81,7 @@ export default async function CompanyValuationPage({ params }: PageProps<"/compa
           </Panel>
         ))}
       </div>
-      <Panel title={messages.company.methodology} actions={<SecSourceBadge profile={data.profile} />}>
+      <DetailGroup label={messages.company.methodology}>
         <ul className="list-disc space-y-0.5 px-6 py-2 text-2xs text-fg-muted">
           <li>{locale === "es" ? "12 meses = suma de los últimos cuatro trimestres fiscales consecutivos (Q4 se deriva como año fiscal menos nueve meses). Las partidas del balance usan el último trimestre" : "TTM = sum of the last four consecutive fiscal quarters (Q4 derived as fiscal year − nine months). Balance-sheet items use the latest quarter"}{data.latestQuarter ? ` (${data.latestQuarter})` : ""}.</li>
           <li>{locale === "es" ? "Capitalización = último cierre ajustado por splits × acciones en circulación; solo se muestra si está verificada (una clase de acciones, recuento reciente y coherente con una referencia independiente)." : "Market cap = last split-adjusted close × shares outstanding, shown only when verified (single share class, recent share count, consistent with an independent reference)."}</li>
@@ -98,7 +89,7 @@ export default async function CompanyValuationPage({ params }: PageProps<"/compa
           <li>{locale === "es" ? "P/E futuro, PEG y métricas basadas en consenso requieren estimaciones de analistas; no hay fuentes oficiales gratuitas, así que no se muestran." : "Forward P/E, PEG and consensus-based metrics need analyst estimates, which have no free official source: not shown."}</li>
         </ul>
         <SecSourceNote profile={data.profile} legend={false} />
-      </Panel>
+      </DetailGroup>
     </div>
   );
 }

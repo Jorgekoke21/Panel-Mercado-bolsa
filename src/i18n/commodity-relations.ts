@@ -1,0 +1,52 @@
+import type { Locale } from "./messages";
+import type { Relation } from "@/knowledge/types";
+
+const es: Record<string, string> = {
+  "factor:interest_rates>factor:usd": "Los tipos estadounidenses relativamente altos pueden atraer capital hacia el dólar.",
+  "factor:inflation>factor:interest_rates": "Los bancos centrales suelen responder a la inflación alta con una política monetaria más restrictiva.",
+  "factor:labor_market>factor:interest_rates": "Un mercado laboral fuerte reduce los argumentos para bajar los tipos.",
+  "factor:ai_demand>factor:data_centers": "Las cargas de trabajo de IA requieren nueva capacidad de centros de datos.",
+  "factor:data_centers>factor:electricity_demand": "Los centros de datos aumentan las necesidades de electricidad y capacidad de la red.",
+  "commodity:crude_oil>subIndustry:10102020": "Los precios del petróleo influyen en los ingresos realizados y el flujo de caja de exploración y producción.",
+  "commodity:crude_oil>subIndustry:10102010": "La actividad de extracción de las petroleras integradas es sensible al petróleo; el negocio de refino puede compensar parte del efecto.",
+  "commodity:crude_oil>subIndustry:10101020": "Los precios sostenidos del petróleo pueden influir en los presupuestos de perforación y servicios de los productores.",
+  "commodity:crude_oil>subIndustry:10102030": "Las refinerías compran crudo y venden derivados: el margen depende de la diferencia entre ambos precios.",
+  "commodity:crude_oil>subIndustry:20302010": "El combustible de aviación representa una parte relevante de los costes operativos de las aerolíneas.",
+  "commodity:crude_oil>subIndustry:20301010": "El combustible es un coste relevante para carga aérea y logística; parte puede trasladarse mediante recargos.",
+  "commodity:crude_oil>subIndustry:20304030": "El diésel influye en los márgenes del transporte por carretera; los recargos pueden aplicarse con retraso.",
+  "commodity:crude_oil>subIndustry:25301020": "El combustible es un coste relevante para las líneas de cruceros.",
+  "commodity:crude_oil>subIndustry:15101010": "Los derivados del petróleo son materias de entrada para la industria química básica.",
+  "commodity:natural_gas>subIndustry:10102020": "Los ingresos de los productores con actividad gasista son sensibles al precio del gas.",
+  "commodity:natural_gas>subIndustry:15101030": "El gas natural es una materia de entrada principal de los fertilizantes nitrogenados, como el amoníaco.",
+  "commodity:natural_gas>subIndustry:55105010": "El gas puede fijar el precio marginal de la electricidad y afectar a los ingresos de otras tecnologías de generación.",
+  "commodity:natural_gas>subIndustry:55101010": "Las eléctricas reguladas suelen trasladar los costes del combustible; el efecto depende de los plazos regulatorios y la asequibilidad.",
+  "commodity:gold>subIndustry:15104030": "El precio del oro influye en los ingresos y márgenes de la minería de oro.",
+  "commodity:silver>subIndustry:15104030": "La plata aporta ingresos como subproducto para algunas mineras de oro; no implica exposición de todas las empresas.",
+  "commodity:copper>subIndustry:15104025": "Los ingresos de la minería de cobre son sensibles al precio del metal.",
+  "commodity:copper>subIndustry:20104010": "El cobre es un insumo de los componentes eléctricos; parte del coste puede cubrirse o trasladarse.",
+  "commodity:copper>subIndustry:20104020": "El cobre es una materia de entrada para equipos eléctricos pesados.",
+  "commodity:lithium>subIndustry:15101050": "La industria química especializada incluye productores de litio; la pertenencia sectorial no demuestra exposición directa.",
+  "commodity:lithium>subIndustry:25102010": "El litio es un insumo de las baterías de los vehículos eléctricos.",
+  "commodity:uranium>subIndustry:55105010": "El combustible de uranio es una parte pequeña y contratada a largo plazo del coste de los operadores nucleares.",
+  "factor:real_yields>commodity:gold": "El oro no paga intereses: los tipos reales influyen en el coste de oportunidad de mantenerlo.",
+  "factor:usd>commodity:gold": "El oro se valora en dólares; un dólar más fuerte encarece su adquisición en otras divisas.",
+  "factor:geopolitical_risk>commodity:gold": "La demanda de activos refugio puede relacionarse con el riesgo geopolítico.",
+  "factor:inflation>commodity:gold": "El oro se utiliza como cobertura de inflación, aunque esta relación es inestable.",
+  "factor:geopolitical_risk>commodity:crude_oil": "Los conflictos cerca de productores o rutas marítimas pueden introducir presión por riesgo de suministro.",
+  "factor:economic_growth>commodity:copper": "La construcción, la fabricación y las redes eléctricas están relacionadas con la demanda de cobre.",
+  "factor:economic_growth>commodity:crude_oil": "La actividad económica está relacionada con la demanda de petróleo.",
+  "factor:usd>commodity:crude_oil": "El petróleo se valora en dólares; la relación con la divisa es inestable.",
+  "factor:china_demand>commodity:copper": "China representa una parte relevante del consumo mundial de cobre refinado.",
+  "factor:china_demand>commodity:crude_oil": "China es un importador relevante de crudo.",
+  "factor:data_centers>commodity:copper": "Los centros de datos y sus conexiones a la red eléctrica utilizan cobre.",
+  "factor:electricity_demand>commodity:natural_gas": "La generación a gas puede cubrir parte del aumento de demanda eléctrica.",
+  "factor:electricity_demand>commodity:uranium": "El crecimiento de la demanda eléctrica puede apoyar la actividad nuclear a largo plazo.",
+  "factor:electricity_demand>commodity:copper": "La expansión de la red eléctrica utiliza cobre de forma intensiva.",
+  "country:SA>commodity:crude_oil": "Arabia Saudí es un productor relevante; sus decisiones de oferta pueden influir en el balance mundial de crudo.",
+  "external:aramco>commodity:crude_oil": "Las decisiones de producción y precios de Aramco están relacionadas con la oferta mundial de crudo.",
+  "factor:saudi_arabia_supply>commodity:crude_oil": "Los cambios de oferta saudí pueden afectar al balance mundial de crudo.",
+};
+export function commodityRationale(locale: Locale, relation: Relation): string {
+  // Preserve original source prose if no translation is registered; never invent a new mechanism.
+  return locale === "es" ? es[relation.id] ?? relation.rationale : relation.rationale;
+}

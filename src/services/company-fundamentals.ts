@@ -221,6 +221,7 @@ export interface EarningsRow {
 export interface EarningsView {
   profile: IssuerFilingProfile;
   rows: EarningsRow[];
+  latestUnmatchedRelease: FilingRecord | null;
 }
 
 export async function getEarningsView(repos: Repositories, security: SecuritySummary): Promise<EarningsView | null> {
@@ -263,7 +264,10 @@ export async function getEarningsView(repos: Repositories, security: SecuritySum
       revenueYoY: rev?.value && prevRev?.value && prevRev.value > 0 ? rev.value / prevRev.value - 1 : null,
     };
   });
-  return { profile, rows };
+  const latestRelease = [...releases].sort((a, b) => b.filingDate.localeCompare(a.filingDate))[0];
+  const latestUnmatchedRelease = latestRelease && !rows.some((row) => row.release?.accessionNumber === latestRelease.accessionNumber)
+    ? latestRelease : null;
+  return { profile, rows, latestUnmatchedRelease };
 }
 
 // --- Technical ------------------------------------------------------------------------------------------------

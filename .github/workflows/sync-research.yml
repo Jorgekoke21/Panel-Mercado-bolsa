@@ -1,0 +1,38 @@
+name: Update commodities and company profiles
+
+on:
+  schedule:
+    - cron: '53 6 * * *'
+    - cron: '37 5 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketradar-research-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SUPABASE_URL: ${{ secrets.MARKETRADAR_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MARKETRADAR_SUPABASE_SERVICE_KEY }}
+      SEC_USER_AGENT: ${{ secrets.MARKETRADAR_SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Refresh published commodity observations
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '53 6 * * *'
+        run: npx tsx --conditions=react-server scripts/sync/cli.ts commodities
+      - name: Refresh SEC business profile pilot
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 5 * * 6'
+        run: npx tsx --conditions=react-server scripts/sync/cli.ts business

@@ -25,6 +25,8 @@ export type ChartRange = (typeof CHART_RANGES)[number];
 
 export interface PriceChartProps {
   bars: { time: string; open: number; high: number; low: number; close: number; volume: number | null }[];
+  /** Close-only datasets never manufacture OHLC bars. */
+  linePoints?: { time: string; value: number }[];
   overlays: { id: string; label: string; points: { time: string; value: number }[] }[];
   defaultRange?: ChartRange;
   /** Overlays activos al cargar. */
@@ -58,15 +60,15 @@ export function rangeStart(lastDate: string, range: ChartRange): string {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlays = [], ariaLabel }: PriceChartProps) {
+export function PriceChart({ bars, linePoints, overlays, defaultRange = "1Y", defaultOverlays = [], ariaLabel }: PriceChartProps) {
   const { locale } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const overlaySeries = useRef(new Map<string, ISeriesApi<"Line">>());
   const [range, setRange] = useState<ChartRange>(defaultRange);
   const [active, setActive] = useState<Set<string>>(() => new Set(defaultOverlays));
-  const lastDate = bars.at(-1)?.time ?? null;
-  const firstDate = bars[0]?.time ?? null;
+  const lastDate = linePoints?.at(-1)?.time ?? bars.at(-1)?.time ?? null;
+  const firstDate = linePoints?.[0]?.time ?? bars[0]?.time ?? null;
 
   const candleData = useMemo(() => bars.map((b) => ({ time: b.time as Time, open: b.open, high: b.high, low: b.low, close: b.close })), [bars]);
 
@@ -92,17 +94,24 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
     });
     chartRef.current = chart;
 
-    const candles = chart.addSeries(CandlestickSeries, {
-      upColor: positive,
-      downColor: negative,
-      borderUpColor: positive,
-      borderDownColor: negative,
-      wickUpColor: positive,
-      wickDownColor: negative,
-      priceLineVisible: false,
-    });
-    candles.setData(candleData);
+    if (linePoints) {
+      const line = chart.addSeries(LineSeries, { color: token("--mr-series-1", "#ffc620", container), lineWidth: 2 });
+      line.setData(linePoints.map((p) => ({ time: p.time as Time, value: p.value })));
+    } else {
+      const candles = chart.addSeries(CandlestickSeries, {
+        upColor: positive,
+        downColor: negative,
+        borderUpColor: positive,
+        borderDownColor: negative,
+        wickUpColor: positive,
+        wickDownColor: negative,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
+      candles.setData(candleData);
+    }
 
+    if (bars.some((b) => b.volume !== null)) {
     const volume = chart.addSeries(HistogramSeries, { priceScaleId: "", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
     volume.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     const up = `${positive}66`;
@@ -110,6 +119,7 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
     volume.setData(
       bars.filter((b) => b.volume !== null).map((b) => ({ time: b.time as Time, value: b.volume as number, color: b.close >= b.open ? up : down })),
     );
+    }
 
     const seriesMap = overlaySeries.current;
     overlays.forEach((o) => {
@@ -130,7 +140,7 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
       chart.remove();
       chartRef.current = null;
     };
-  }, [bars, candleData, overlays, locale]);
+  }, [bars, linePoints, candleData, overlays, locale]);
 
   // Visibilidad de overlays.
   useEffect(() => {
@@ -143,7 +153,7 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
     if (!chart || !lastDate || !firstDate) return;
     const start = rangeStart(lastDate, range);
     chart.timeScale().setVisibleRange({ from: (start < firstDate ? firstDate : start) as Time, to: lastDate as Time });
-  }, [range, lastDate, firstDate, bars]);
+  }, [range, lastDate, firstDate, bars, linePoints]);
 
   const toggle = (id: string) =>
     setActive((current) => {
@@ -156,7 +166,7 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label={locale === "es" ? "Periodo del gráfico" : "Chart range"} className={segmentGroupClass}>
+        <div role="group" aria-label={locale === "es" ? "Periodo del gráfico" : "Chart range"} className={cn(segmentGroupClass, "max-w-full flex-wrap")}>
           {CHART_RANGES.map((r) => (
             <button
               key={r}
@@ -169,7 +179,7 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
             </button>
           ))}
         </div>
-        <div role="group" aria-label={locale === "es" ? "Indicadores del gráfico" : "Overlays"} className="flex items-center gap-1">
+        <div role="group" aria-label={locale === "es" ? "Indicadores del gráfico" : "Overlays"} className="flex flex-wrap items-center gap-1">
           {overlays.map((o) => (
             <button
               key={o.id}
@@ -189,6 +199,13 @@ export function PriceChart({ bars, overlays, defaultRange = "1Y", defaultOverlay
             </button>
           ))}
         </div>
+        <button type="button" className="rounded-chip px-1.5 py-1 text-xs font-semibold text-link hover:underline" onClick={() => {
+          if (!lastDate || !firstDate) return;
+          const start = rangeStart(lastDate, range);
+          chartRef.current?.timeScale().setVisibleRange({ from: (start < firstDate ? firstDate : start) as Time, to: lastDate as Time });
+        }}>
+          {locale === "es" ? "Último dato →" : "Latest data →"}
+        </button>
       </div>
       <div ref={containerRef} role="img" aria-label={ariaLabel} className="mr-data h-72 w-full overflow-hidden rounded-ctl border-2 border-border-brand bg-chart-bg" />
     </div>

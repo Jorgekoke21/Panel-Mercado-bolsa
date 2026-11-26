@@ -14,6 +14,9 @@ import { rankRows } from "@/lib/calculations/ranking";
 import type { RankingDefinition } from "@/domain/ranking";
 
 export interface Repositories {
+  commodities?: import("@/data/repositories/commodity-repository").CommodityRepository;
+  /** Issuer narrative; optional only for existing in-memory test fixtures. */
+  business?: import("@/data/repositories/business-repository").BusinessRepository;
   reference: ReferenceRepository;
   marketData: MarketDataRepository;
   /** Precios sincronizados (Fase 2B). Solo los valores piloto tienen datos; el resto sigue en DEMO. */

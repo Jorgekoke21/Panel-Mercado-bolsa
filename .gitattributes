@@ -1,1 +1,2 @@
-data/seed/raw/** -text
+# Preserve downloaded snapshots byte-for-byte, including upstream whitespace.
+data/seed/raw/** -text -whitespace

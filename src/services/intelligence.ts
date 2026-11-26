@@ -18,10 +18,14 @@ import { attachMarketData, type Repositories } from "./market-rows";
 import { getNewsWebContext, type NewsWebContext } from "./news-context";
 import { type EventCardVM, type ImpactVM, impactVM, marketReactions, pulseScore, relevantTo, toCardVM } from "./news";
 import { DEFAULT_LOCALE, getMessages, type Locale } from "@/i18n/messages";
-import { eventTypeLabel, mechanismLabel } from "@/i18n/domain";
-import { formatDate, formatPercent } from "@/lib/format";
+import { eventTypeLabel, mechanismLabel, horizonLabel } from "@/i18n/domain";
+import { formatDate, formatPercent, formatNumber } from "@/lib/format";
 import { classificationLabel } from "@/i18n/classification";
 import { moveWithinRange } from "@/i18n/templates";
+import { COMMODITY_CATALOG } from "@/commodities/catalog";
+import { commodityMetrics } from "@/commodities/metrics";
+import { commodityCopy, commodityName } from "@/i18n/commodities";
+import { getCommodityRelations } from "./commodities";
 
 export const PROMPT_VERSIONS = { ask: "ask-v1", companyBrief: "company-brief-v1", eventAnalysis: "event-analysis-v1" } as const;
 
@@ -278,7 +282,7 @@ export async function getLearnCard(repos: Repositories, header: CompanyHeaderDat
 export type AskBlock =
   | { kind: "move"; title: string; move: MoveExplanation; href: string | null }
   | { kind: "events"; title: string; events: EventCardVM[] }
-  | { kind: "table"; title: string; columns: string[]; rows: { cells: (string | number | null)[]; href?: string | null; formats?: ("pct" | "num" | "text" | "money" | "ratio")[] }[]; note?: string }
+  | { kind: "table"; title: string; columns: string[]; rows: { cells: (string | number | null)[]; href?: string | null; formats?: ("pct" | "num" | "text" | "money" | "ratio")[] }[]; note?: string; provenanceKind?: "INFERENCE" }
   | { kind: "learn"; card: LearnCard; ticker: string }
   | { kind: "impacts"; title: string; items: ImpactItem[] };
 
@@ -377,6 +381,43 @@ export async function askMarketRadar(repos: Repositories, question: string, now:
     claims.push(...m.claims);
   };
 
+  const specificOil = parsed.nodes.includes("commodity:wti") || parsed.nodes.includes("commodity:brent");
+  const requestedCommodities = COMMODITY_CATALOG.filter((c) => c.nodes.some((node) => parsed.nodes.includes(node) && !(specificOil && node === "commodity:crude_oil")));
+  // Generic oil retrieves both physical benchmarks; it never creates one universal oil quote.
+  for (const commodity of requestedCommodities) {
+    const copy = commodityCopy(locale);
+    const record = await repos.commodities?.get(commodity.slug);
+    const series = record?.series;
+    if (!series) {
+      const missing = `${commodityName(locale, commodity.slug)}: ${copy.missing}.`;
+      unknowns.push(missing); claims.push({ text: missing, kind: "UNKNOWN", evidenceIds: [] });
+      text += `${missing} `;
+      continue;
+    }
+    const metrics = commodityMetrics(series), instrument = series.instrument;
+    const priceText = `${commodityName(locale, commodity.slug)} · ${instrument.name} · ${copy.types[instrument.instrumentType]} · ${formatNumber(metrics.close, 2, locale)} ${instrument.currency}/${copy.units[instrument.priceUnit]} · ${series.provenance.asOf} · ${instrument.frequency === "daily" ? copy.daily : copy.monthly}`;
+    const id = pack.add({ id: `commodity:${commodity.slug}:price`, kind: "MARKET_DATA", text: priceText, values: metrics.close === null ? [] : [metrics.close], source: series.provenance.sourceLabel, url: instrument.sourceUrl, asOf: series.provenance.asOf });
+    claims.push({ text: priceText, kind: "MARKET_DATA", evidenceIds: [id] });
+    text += `${priceText}. `;
+    const value = metrics.returns[parsed.range as keyof typeof metrics.returns];
+    if (value !== null && value !== undefined) {
+      const returnText = `${commodityName(locale, commodity.slug)} ${parsed.range}: ${formatPercent(value, { signed: true, digits: 2 }, locale)} (${copy.calculated}).`;
+      const rid = pack.add({ id: `commodity:${commodity.slug}:return:${parsed.range}`, kind: "MARKET_DATA", text: returnText, values: [pctValue(value, 2)], source: "MarketRadar", asOf: series.provenance.asOf });
+      claims.push({ text: returnText, kind: "MARKET_DATA", evidenceIds: [rid] }); text += `${returnText} `;
+      if (parsed.direction && Math.sign(value) !== (parsed.direction === "up" ? 1 : -1)) unknowns.push(locale === "es" ? "La dirección de la pregunta no coincide con los datos del periodo solicitado." : "The question's direction does not match the requested period's data.");
+    } else unknowns.push(instrument.frequency === "monthly" ? copy.noDaily : copy.missing);
+    if (parsed.intent === "why_move") { unknowns.push(copy.unknownCause); text += `${copy.unknownCause} `; }
+  }
+  if (requestedCommodities.length && parsed.intent !== "theme_exposure") {
+    const relations = await getCommodityRelations(repos, [...new Set(requestedCommodities.flatMap((c) => c.nodes))]);
+    for (const { relation: r, label } of relations.drivers) {
+      const relationText = `${classificationLabel(locale, label)} → ${classificationLabel(locale, ctx.label(r.to))} · ${mechanismLabel(locale, r.mechanism ?? "")} · ${horizonLabel(locale, r.horizon)} · ${commodityCopy(locale).potential} (${r.sign > 0 ? "+" : r.sign < 0 ? "−" : "±"})`;
+      const id = pack.add({ id: `commodity-relation:${r.id}`, kind: "INFERENCE", text: relationText, values: [], source: "MarketRadar curated mechanism graph", asOf: r.reviewedAt });
+      claims.push({ text: relationText, kind: "INFERENCE", evidenceIds: [id] });
+    }
+    if (relations.groups.length) blocks.push({ kind: "table", provenanceKind: "INFERENCE", title: commodityCopy(locale).sectors, columns: [commodityCopy(locale).relationship, commodityCopy(locale).mechanism, commodityCopy(locale).evidence], rows: relations.groups.map(({ label, href, relation }) => ({ cells: [classificationLabel(locale, label), mechanismLabel(locale, relation.mechanism ?? ""), commodityCopy(locale).inferred], href, formats: ["text", "text", "text"] })), note: commodityCopy(locale).caveat });
+  }
+
   switch (parsed.intent) {
     case "why_move":
     case "relative_move": {
@@ -397,7 +438,7 @@ export async function askMarketRadar(repos: Repositories, question: string, now:
         const reactions = await marketReactions(ctx, events, 3);
         if (events.length) blocks.push({ kind: "events", title: "Recent company events", events: events.map((e) => toCardVM(ctx, e, reactions.get(e.id) ?? [])) });
       } else {
-        const groups = parsed.nodes.filter((n) => /^(sector|industry|subIndustry)$/.test(parseNodeKey(n)?.kind ?? ""));
+        const groups = parsed.nodes.filter((n) => /^(sector|industry|subIndustry|commodity)$/.test(parseNodeKey(n)?.kind ?? ""));
         const rets = await ctx.groupReturns(groups, [parsed.range]);
         for (const g of groups) {
           const r = rets.get(g)?.[parsed.range] ?? null;
@@ -419,7 +460,7 @@ export async function askMarketRadar(repos: Repositories, question: string, now:
       const nodes = [...parsed.companies.map((id) => `company:${id}` as NodeKey), ...parsed.nodes];
       const events = (await repos.news.eventsForNodes(nodes, { since: since7, limit: 30 })).sort((a, b) => pulseScore(b, now) - pulseScore(a, now)).slice(0, 8);
       const reactions = await marketReactions(ctx, events, 3);
-      text = locale === "es"
+      text += locale === "es"
         ? events.length ? `${events.length} ${events.length === 1 ? "evento reciente relacionado con" : "eventos recientes relacionados con"} ${resolved.map((r) => r.label).join(", ")} (últimos 7 días). ` : `No hay eventos relacionados con ${resolved.map((r) => r.label).join(", ")} en los últimos 7 días. `
         : events.length ? `${events.length} recent event${events.length === 1 ? "" : "s"} related to ${resolved.map((r) => r.label).join(", ")} (last 7 days). ` : `No events related to ${resolved.map((r) => r.label).join(", ")} in the last 7 days. `;
       for (const e of events.slice(0, 5)) {
@@ -478,7 +519,7 @@ export async function askMarketRadar(repos: Repositories, question: string, now:
         claims.push({ text: `${classificationLabel(locale, ctx.label(g))}: ${path.join(" → ")} (${signLabel}).`, kind: "INFERENCE", evidenceIds: [gid] });
         for (const m of members) {
           const uc = ctx.universe.byCompanyId.get(m.id);
-          rows.rows.push({ cells: [uc?.primaryTicker ?? "", ctx.label(g), info.sign > 0 ? "+" : info.sign < 0 ? "−" : "±", info.path.join(" → "), m.s?.returns["1D"] ?? null, m.s?.marketCap ?? null], href: ctx.href(`company:${m.id}`), formats: ["text", "text", "text", "text", "pct", "money"] });
+          rows.rows.push({ cells: [uc?.primaryTicker ?? "", ctx.label(g), commodityCopy(locale).sectoral, info.path.join(" → "), m.s?.returns["1D"] ?? null, m.s?.marketCap ?? null], href: ctx.href(`company:${m.id}`), formats: ["text", "text", "text", "text", "pct", "money"] });
         }
       }
       if (rows.rows.length) blocks.push(rows);

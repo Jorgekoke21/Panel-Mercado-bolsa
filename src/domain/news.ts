@@ -231,6 +231,8 @@ export interface EventSource {
 export interface NewsEvent {
   id: string;
   fingerprint: string;
+  /** Grupo histórico con una agrupación que requiere revisión. */
+  reviewRequired?: boolean;
   type: EventType;
   secondaryTypes: EventType[];
   title: string;

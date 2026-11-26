@@ -52,7 +52,10 @@ export function rankRows<T extends RankableRow>(rows: readonly T[], definition: 
     })
     .flatMap((row) => {
       const value = metricValue(row.snapshot, definition.metric);
-      return isNumber(value) ? [{ row, metricValue: value }] : [];
+      if (!isNumber(value)) return [];
+      if (definition.filter === "positiveReturn" && value <= 0) return [];
+      if (definition.filter === "negativeReturn" && value >= 0) return [];
+      return [{ row, metricValue: value }];
     })
     .sort((a, b) => direction * (a.metricValue - b.metricValue) || a.row.ticker.localeCompare(b.row.ticker))
     .slice(0, definition.limit);

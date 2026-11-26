@@ -5,17 +5,17 @@
       "key": "wikipedia-sp500-constituents",
       "name": "S&P 500 constituents",
       "source": "Wikipedia — List of S&P 500 companies",
-      "sourceUrl": "https://en.wikipedia.org/w/index.php?oldid=1376729338",
+      "sourceUrl": "https://en.wikipedia.org/w/index.php?oldid=1384572480",
       "license": "CC BY-SA 4.0",
       "isSecondarySource": true,
       "file": "raw/wikipedia-sp500-constituents.wikitext",
-      "sha256": "0f26e2860afab41cef5f4f7ef186fc9e07d402efe0bc5f0a8e206fbcc798b6f0",
-      "retrievedAt": "2026-09-28T22:42:17.195Z",
+      "sha256": "c2d80d1e5c354011fd7be4e3ecfddf8551f486270e165de980e053fffcfb56dd",
+      "retrievedAt": "2026-11-26T18:42:30.489Z",
       "effectiveDate": null,
       "wikipedia": {
         "pageTitle": "List of S&P 500 companies",
-        "revisionId": 1376729338,
-        "revisionTimestamp": "2026-09-25T22:49:33Z"
+        "revisionId": 1384572480,
+        "revisionTimestamp": "2026-11-08T23:01:02Z"
       },
       "notes": "Composition as documented on Wikipedia at the pinned revision. Not an official S&P Dow Jones Indices file; there is no official effective date. Point-in-time membership before this snapshot is NOT represented."
     },

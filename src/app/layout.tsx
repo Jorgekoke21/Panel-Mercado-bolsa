@@ -46,9 +46,9 @@ async function loadMarketStatus(): Promise<MarketDataStatusSummary | null> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [searchEntries, marketStatus, locale] = await Promise.all([loadSearchIndex(), loadMarketStatus(), getServerLocale()]);
-  const universe = searchEntries.length;
+  const universe = marketStatus?.universeSize ?? searchEntries.length;
   return (
-    <html lang={locale} className={`${uiFont.variable} ${displayFont.variable} ${brandFont.variable}`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${uiFont.variable} ${displayFont.variable} ${brandFont.variable}`}>
       <body>
         <LocaleProvider initialLocale={locale}>
           <AppShell searchEntries={searchEntries} marketStatus={marketStatus} universeSize={universe} locale={locale}>

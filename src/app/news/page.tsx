@@ -16,6 +16,8 @@ import { localizeEventCards } from "@/translation/server";
 import { tabItemClass, tabListClass } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "World Pulse" };
+// The slowest configured feed is polled every four hours. Allow two hourly runs of slack.
+const SOURCE_LAG_MS = 6 * 3_600_000;
 
 function ThemeList({ title, items, locale }: { title: string; items: ThemeCount[]; locale: "es" | "en" }) {
   if (items.length === 0) return null;
@@ -56,11 +58,11 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           <span className="w-full text-[10.5px] font-bold tracking-[0.08em] text-fg-muted uppercase">{messages.navigation.global}</span>
           <h1 className="font-display text-[26px] leading-[1.1] font-extrabold tracking-[-0.01em] text-fg">{messages.news.worldPulse}</h1>
           <span className="text-2xs text-fg-muted">
-            {formatInteger(data.totalEvents, locale)} {messages.common.events} · {locale === "es" ? `últimos ${data.windowDays} días` : `last ${data.windowDays} days`}{data.asOf && <> · {locale === "es" ? "última actividad" : "latest activity"} <TimeAgo iso={data.asOf} now={now} /></>}
+            {locale === "es" ? `${displayEvents.length} mostrados de ${formatInteger(data.totalEvents, locale)} seleccionados · últimos ${data.windowDays} días` : `${displayEvents.length} shown from ${formatInteger(data.totalEvents, locale)} selected · last ${data.windowDays} days`}{data.asOf && <> · {locale === "es" ? "última cobertura de la selección" : "latest coverage in selection"} <TimeAgo iso={data.asOf} now={now} /></>}
           </span>
         </div>
         <p className="max-w-4xl text-2xs text-fg-secondary">
-          {locale === "es" ? <>Los artículos de fuentes oficiales (SEC EDGAR, Fed, BCE, BoE, BLS, BEA, EIA, FDA, FTC, SEC, DOJ, CFTC) y medios globales (vía GDELT) se deduplican y agrupan como <strong className="text-fg">eventos</strong>, vinculados a empresas, sectores, países, materias primas y factores macro de MarketRadar, con impactos potenciales y confianza explicable. Solo se muestra metadato y enlaces: cada evento remite a sus fuentes originales.</> : <>Articles from official sources (SEC EDGAR, Fed, ECB, BoE, BLS, BEA, EIA, FDA, FTC, SEC, DOJ, CFTC) and global media (via GDELT) are deduplicated and clustered into <strong className="text-fg">events</strong>, linked to MarketRadar companies, sectors, countries, commodities and macro factors, with potential impacts and an explainable confidence. Metadata and links only — every event links to its original sources.</>}
+          {locale === "es" ? "Los titulares recogen lo publicado por cada fuente. Consulta el momento de publicación y el enlace original para interpretar cifras intradía." : "Headlines reflect what each source published. Check the publication time and original source when interpreting intraday figures."}
         </p>
         <ClaimLegend />
       </header>
@@ -122,13 +124,17 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           </Panel>
           <Panel title={messages.news.sources} subtitle={messages.news.sourceStatus} actions={lastRun ? <Badge variant="neutral" title={`${locale === "es" ? "Última carga" : "Last ingestion"} ${formatDateTime(lastRun.startedAt, locale)} — ${syncStatusLabel(locale, lastRun.status)}`}>{syncStatusLabel(locale, lastRun.status)}</Badge> : undefined}>
             <ul className="divide-y divide-border/60 text-2xs">
-              {data.sources.map((s) => (
+              {data.sources.map((s) => {
+                const stale = s.lastSuccessAt && now.getTime() - Date.parse(s.lastSuccessAt) > SOURCE_LAG_MS;
+                return (
                 <li key={s.sourceId} className="flex items-center gap-2 px-2.5 py-1" title={`${s.label}\n${s.licenseTerms}${s.lastError ? `\nLast warning: ${s.lastError}` : ""}`}>
-                  <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", s.lastSuccessAt ? (s.lastError ? "bg-warning" : "bg-positive") : "bg-negative")} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-fg-secondary">{s.label}</span>
+                  <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", s.lastSuccessAt ? (s.lastError || stale ? "bg-warning" : "bg-positive") : "bg-negative")} aria-hidden />
+                  <span className="min-w-0 flex-1 text-fg-secondary">{s.label}</span>
+                  {stale && <span className="text-[10px] text-warning">{locale === "es" ? "Retraso" : "Delayed"}</span>}
                   <span className="shrink-0 font-mono text-[10px] text-fg-muted">{s.lastSuccessAt ? <TimeAgo iso={s.lastSuccessAt} now={now} /> : messages.common.never}</span>
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {lastRun && (
               <p className="border-t border-border px-2.5 py-1.5 text-[10px] text-fg-muted">

@@ -60,7 +60,7 @@ export const COMPANY_ALIAS_OVERRIDES: Readonly<Record<string, AliasOverride>> = 
   DIS: { add: ["Disney", "Walt Disney"] },
   NFLX: { add: ["Netflix"] },
   WBD: { add: ["Warner Bros Discovery", "Warner Bros. Discovery"] },
-  PSKY: { add: ["Paramount Skydance", "Paramount"] },
+  SKYD: { add: ["Paramount Skydance", "Paramount", "Skydance Corporation"] },
   PLTR: { add: ["Palantir"] },
   ORCL: { add: ["Oracle Corp", "Oracle Corporation"], ambiguous: ["Oracle"] },
   IBM: { add: ["IBM"] },

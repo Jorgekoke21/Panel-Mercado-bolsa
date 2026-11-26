@@ -1,7 +1,7 @@
 import { SecSourceBadge, SecSourceNote } from "@/components/market/sec-source-note";
 import { StatementCellView } from "@/components/market/statement-table";
 import { EmptyState } from "@/components/states/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { DetailGroup } from "@/components/entity/detail-disclosure";
 import { Panel } from "@/components/ui/panel";
 import { Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { getRepositories } from "@/data/registry";
@@ -30,6 +30,14 @@ export default async function CompanyEarningsPage({ params }: PageProps<"/compan
 
   return (
     <div className="flex flex-col gap-2">
+      {data.latestUnmatchedRelease && <Panel title={locale === "es" ? "Comunicado de resultados más reciente" : "Most recent earnings release"} actions={<SecSourceBadge profile={data.profile} locale={locale} />}>
+        <div className="flex flex-wrap items-baseline gap-2 px-3 py-2 text-sm">
+          <a href={filingIndexUrl(data.profile.cik, data.latestUnmatchedRelease.accessionNumber)} target="_blank" rel="noopener noreferrer" className="font-semibold text-link hover:underline">
+            8-K · 2.02 · {formatDate(data.latestUnmatchedRelease.filingDate, locale)} ↗
+          </a>
+          <span className="text-xs text-fg-muted">{locale === "es" ? "El comunicado tiene cifras propias. La tabla se actualiza con el informe trimestral o anual." : "The release contains its own figures. The table updates with the quarterly or annual filing."}</span>
+        </div>
+      </Panel>}
       <Panel title={messages.company.reportedResults} subtitle={locale === "es" ? "Últimos 12 trimestres fiscales · GAAP, según el informe" : "Last 12 fiscal quarters · GAAP, as filed"} actions={<SecSourceBadge profile={data.profile} />}>
         <Table caption={locale === "es" ? "Resultados trimestrales publicados" : "Reported quarterly results"}>
           <THead>
@@ -44,8 +52,8 @@ export default async function CompanyEarningsPage({ params }: PageProps<"/compan
             </tr>
           </THead>
           <tbody>
-            {data.rows.map((r) => (
-              <Tr key={r.periodEnd}>
+            {data.rows.map((r, index) => (
+              <Tr key={r.periodEnd} className={index === 0 ? "bg-surface-raised font-semibold" : undefined}>
                 <Td className="font-mono text-fg-secondary">{r.label}</Td>
                 <Td className="text-fg-muted">{formatDate(r.periodEnd, locale)}</Td>
                 <Td>
@@ -84,11 +92,11 @@ export default async function CompanyEarningsPage({ params }: PageProps<"/compan
         </Table>
         <SecSourceNote profile={data.profile} />
       </Panel>
-      <Panel title={messages.company.estimateDates} actions={<Badge variant="outline">{locale === "es" ? "No disponible" : "Not available"}</Badge>}>
+      <DetailGroup label={messages.company.estimateDates}>
         <p className="px-2.5 py-2 text-2xs text-fg-muted">
-          {locale === "es" ? "Ninguna fuente oficial gratuita publica el consenso de analistas (estimaciones de BPA e ingresos), la sorpresa de resultados ni la fecha del próximo informe. MarketRadar no los estima ni deduce. Requieren un proveedor comercial de datos." : "Analyst consensus (EPS / revenue estimates), earnings surprise and the next report date are not published by any free official source. MarketRadar does not estimate or infer them. They require a commercial data provider."}
+          {locale === "es" ? "Consenso, sorpresa de resultados y próxima fecha sin cobertura." : "Consensus, earnings surprise and next date coverage are unavailable."}
         </p>
-      </Panel>
+      </DetailGroup>
     </div>
   );
 }

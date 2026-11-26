@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "public": {
           Tables: {
             "adjustment_factors": {
@@ -47,7 +47,7 @@ isOneToOne: false
                     "cache_key"?: string,"cached_input_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"expires_at"?: string | null,"id"?: never,"input_hash"?: string,"input_tokens"?: number,"model"?: string,"output"?: Json | null,"output_tokens"?: number,"prompt_version"?: string,"provider"?: string,"status"?: string,"subject"?: string,"task"?: string,"validation"?: NonNullable<Json>
                   }
                   Relationships: [
-                    
+
                   ]
                 },"canonical_line_items": {
                   Row: {
@@ -60,7 +60,58 @@ isOneToOne: false
                     "code"?: string,"created_at"?: string,"description"?: string,"label"?: string,"nature"?: string,"sort_order"?: number,"statement"?: string,"unit"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
+                  ]
+                },"commodities": {
+                  Row: {
+                    "canonical_symbol": string,"family": string,"slug": string
+                  }
+                  Insert: {
+                    "canonical_symbol": string,"family": string,"slug": string
+                  }
+                  Update: {
+                    "canonical_symbol"?: string,"family"?: string,"slug"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"commodity_instruments": {
+                  Row: {
+                    "commodity_slug": string,"currency": string,"frequency": string,"id": string,"instrument_type": string,"metadata": NonNullable<Json>,"price_unit": string,"provider": string,"provider_symbol": string
+                  }
+                  Insert: {
+                    "commodity_slug": string,"currency": string,"frequency": string,"id": string,"instrument_type": string,"metadata": NonNullable<Json>,"price_unit": string,"provider": string,"provider_symbol": string
+                  }
+                  Update: {
+                    "commodity_slug"?: string,"currency"?: string,"frequency"?: string,"id"?: string,"instrument_type"?: string,"metadata"?: NonNullable<Json>,"price_unit"?: string,"provider"?: string,"provider_symbol"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commodity_instruments_commodity_slug_fkey"
+      columns: ["commodity_slug"]
+isOneToOne: false
+      referencedRelation: "commodities"
+      referencedColumns: ["slug"]
+    }
+                  ]
+                },"commodity_price_series": {
+                  Row: {
+                    "as_of": string,"instrument_id": string,"observations": NonNullable<Json>,"provenance": NonNullable<Json>,"retrieved_at": string
+                  }
+                  Insert: {
+                    "as_of": string,"instrument_id": string,"observations": NonNullable<Json>,"provenance": NonNullable<Json>,"retrieved_at": string
+                  }
+                  Update: {
+                    "as_of"?: string,"instrument_id"?: string,"observations"?: NonNullable<Json>,"provenance"?: NonNullable<Json>,"retrieved_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commodity_price_series_instrument_id_fkey"
+      columns: ["instrument_id"]
+isOneToOne: true
+      referencedRelation: "commodity_instruments"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"companies": {
                   Row: {
@@ -109,6 +160,37 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "v_securities"
       referencedColumns: ["sub_industry_id"]
+    }
+                  ]
+                },"company_business_profiles": {
+                  Row: {
+                    "checked_at": string | null,"company_id": string,"last_error": string | null,"profile": Json | null,"status": string
+                  }
+                  Insert: {
+                    "checked_at"?: string | null,"company_id": string,"last_error"?: string | null,"profile"?: Json | null,"status"?: string
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"company_id"?: string,"last_error"?: string | null,"profile"?: Json | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "company_business_profiles_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "company_business_profiles_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "v_index_constituent_securities"
+      referencedColumns: ["company_id"]
+    },{
+      foreignKeyName: "company_business_profiles_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "v_securities"
+      referencedColumns: ["company_id"]
     }
                   ]
                 },"company_fundamental_snapshots": {
@@ -239,7 +321,7 @@ isOneToOne: false
                     "code"?: string,"created_at"?: string,"iso_numeric"?: string,"iso3"?: string,"name"?: string,"region"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"daily_bars": {
                   Row: {
@@ -271,7 +353,7 @@ isOneToOne: false
                     "created_at"?: string,"effective_date"?: string | null,"id"?: string,"is_secondary_source"?: boolean,"key"?: string,"license"?: string | null,"name"?: string,"notes"?: string | null,"retrieved_at"?: string | null,"sha256"?: string | null,"source"?: string,"source_revision"?: string | null,"source_revision_at"?: string | null,"source_url"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"earnings_estimates": {
                   Row: {
@@ -523,7 +605,7 @@ isOneToOne: false
                     "computed_at"?: string,"end_date"?: string,"exchange_mic"?: string,"group_key"?: string,"group_kind"?: string,"levels"?: (number)[],"members_last"?: number,"members_total"?: number,"method"?: string,"source"?: string,"start_date"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"index_constituents": {
                   Row: {
@@ -738,7 +820,7 @@ isOneToOne: false
                     "closes_at"?: string,"exchange_mic"?: string,"opens_at"?: string,"session_date"?: string,"source"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"news_articles": {
                   Row: {
@@ -846,7 +928,7 @@ isOneToOne: false
                     "cursor"?: NonNullable<Json>,"kind"?: string,"label"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"last_fetched"?: number,"last_inserted"?: number,"last_requests"?: number,"last_success_at"?: string | null,"license_terms"?: string,"source_id"?: string,"tier"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"price_series": {
                   Row: {
@@ -1266,7 +1348,7 @@ isOneToOne: false
                     "acquired_at"?: string,"expires_at"?: string,"holder"?: string,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"sync_runs": {
                   Row: {
@@ -1279,7 +1361,7 @@ isOneToOne: false
                     "credits_estimated"?: number | null,"credits_used"?: number | null,"errors"?: NonNullable<Json>,"finished_at"?: string | null,"id"?: string,"job_type"?: string,"metrics"?: NonNullable<Json>,"params"?: NonNullable<Json>,"provider"?: string,"records_read"?: number,"records_written"?: number,"requests_made"?: number | null,"scope"?: string,"started_at"?: string,"status"?: string,"warnings"?: NonNullable<Json>
                   }
                   Relationships: [
-                    
+
                   ]
                 },"taxonomies": {
                   Row: {
@@ -1492,7 +1574,14 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            recluster_news_event: {
+              Args: { source_event: string; expected_version: string; groups: Json }
+              Returns: undefined
+            }
+            try_acquire_sync_lease: {
+              Args: { lease_name: string; owner_id: string; duration_ms: number }
+              Returns: boolean
+            }
           }
           Enums: {
             [_ in never]: never
@@ -1611,7 +1700,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+
           }
         }
 } as const

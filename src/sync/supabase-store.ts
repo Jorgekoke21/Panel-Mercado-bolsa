@@ -720,14 +720,10 @@ export class SupabaseSyncStore implements SyncStore {
     return rows.length;
   }
 
-  async acquireLease(name: string, holder: string, ttlMs: number, now: Date): Promise<boolean> {
-    const expires = new Date(now.getTime() + ttlMs).toISOString();
-    // Solo se inserta si no existe o si ha caducado (dos pasos idempotentes; carrera acotada por la caducidad).
-    const current = maybe("sync_leases", await this.db.from("sync_leases").select("holder, expires_at").eq("name", name).maybeSingle());
-    if (current && Date.parse(current.expires_at) > now.getTime() && current.holder !== holder) return false;
-    check("upsert sync_leases", await this.db.from("sync_leases").upsert({ name, holder, acquired_at: now.toISOString(), expires_at: expires }, { onConflict: "name" }));
-    const after = maybe("sync_leases", await this.db.from("sync_leases").select("holder").eq("name", name).maybeSingle());
-    return after?.holder === holder;
+  async acquireLease(name: string, holder: string, ttlMs: number): Promise<boolean> {
+    const result = await this.db.rpc("try_acquire_sync_lease", { lease_name: name, owner_id: holder, duration_ms: ttlMs });
+    check("try_acquire_sync_lease", result);
+    return result.data === true;
   }
 
   async pruneSyncRuns(before: string): Promise<number> {

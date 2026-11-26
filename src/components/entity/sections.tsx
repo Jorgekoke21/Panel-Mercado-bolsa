@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EventList } from "@/components/news/event-card";
+import { DetailDisclosure } from "@/components/entity/detail-disclosure";
 import { eventPath } from "@/lib/event-routes";
-import { ChannelTag, DirectionMark } from "@/components/news/primitives";
+import { ChannelTag, ClaimKindBadge, DirectionMark, TimeAgo } from "@/components/news/primitives";
 import { Badge } from "@/components/ui/badge";
 import type { EventCardVM, ImpactVM } from "@/services/news";
 import { BreadthPanel } from "@/components/market/breadth-panel";
@@ -43,7 +43,7 @@ export function PerformanceSection({
   return (
     <Panel title={resolvedTitle} actions={<>{badges}<DataProvenanceBadge provenance={provenance} /></>}>
       <PerformanceLadder lines={lines} ranges={ranges} locale={locale} />
-      {note && <p className="border-t border-border px-2.5 py-1.5 text-[10px] text-fg-muted">{note}</p>}
+      {note && <DetailDisclosure label={locale === "es" ? "Cómo se calcula" : "How it is calculated"}>{note}</DetailDisclosure>}
     </Panel>
   );
 }
@@ -111,7 +111,9 @@ export function WorldContextSection({ kind, name, impacts, locale = DEFAULT_LOCA
       ) : (
         <ul className="divide-y divide-border/60">
           {impacts.map(({ event, impact }) => (
-            <li key={`${event.id}-${impact.target}`} className="flex flex-col gap-0.5 px-2.5 py-1.5 text-2xs" title={impactSummary(locale, impact.direction, impact.label, impact.mechanism, impact.horizon)}>
+            <li key={`${event.id}-${impact.target}`} className="flex flex-col gap-1 px-3 py-3 text-xs" title={impactSummary(locale, impact.direction, impact.label, impact.mechanism, impact.horizon)}>
+              <details>
+                <summary className="cursor-pointer text-[13px] leading-relaxed font-semibold text-fg">{event.headline?.language === locale ? event.headline.title : event.title}</summary>
               <div className="flex flex-wrap items-center gap-1.5">
                 <DirectionMark direction={impact.direction} label={impact.directionLabel} />
                 <span className="text-fg-secondary">{classificationLabel(locale, impact.label)}</span>
@@ -120,14 +122,15 @@ export function WorldContextSection({ kind, name, impacts, locale = DEFAULT_LOCA
                   {mechanismLabel(locale, impact.mechanism)} · {horizonLabel(locale, impact.horizon)} · {messages.intelligence.confidence} {Math.round(impact.confidence * 100)}
                 </span>
               </div>
-              <Link href={eventPath(event.id)} className="text-[11px] text-fg hover:text-link">
-                {event.headline?.language === locale ? event.headline.title : event.title}
+              <Link href={eventPath(event.id)} className="mt-2 inline-block text-xs font-semibold text-link hover:underline">
+                {locale === "es" ? "Analizar evento →" : "Explore event →"}
               </Link>
+              </details>
             </li>
           ))}
         </ul>
       )}
-      <p className="border-t border-border px-2.5 py-1.5 text-[10px] text-fg-muted">{messages.news.curatedGraph}</p>
+      <DetailDisclosure label={locale === "es" ? "Cómo se infieren los impactos" : "How impacts are inferred"}>{messages.news.curatedGraph}</DetailDisclosure>
     </Panel>
   );
 }
@@ -145,11 +148,51 @@ export function NewsSection({ name, events, href, locale = DEFAULT_LOCALE }: { n
     <Panel
       tone="news"
       title={messages.news.newsAndEvents}
-      subtitle={`${name} · 7 ${messages.common.days}`}
+      subtitle={`7 ${messages.common.days}`}
       actions={href ? <Link href={href} className="text-[12px] font-bold text-link hover:underline">{locale === "es" ? "Ver todas →" : "All →"}</Link> : undefined}
-      bodyClassName="max-h-[40rem] overflow-y-auto scroll-thin"
     >
-      <EventList events={events} empty={messages.news.relatedEvents} />
+      {events.length ? (
+        <ul className="divide-y divide-border">
+          {events.slice(0, href ? 3 : events.length).map((event) => (
+            <li key={event.id} className="flex min-w-0 flex-col gap-1 px-3 py-2.5">
+              <Link href={eventPath(event.id)} className="text-sm leading-snug font-semibold text-fg hover:text-link hover:underline">
+                {event.headline?.language === locale ? event.headline.title : event.title}
+              </Link>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+                <ClaimKindBadge kind={event.official ? "FACT" : "SOURCE_CLAIM"} />
+                {event.source && <span>{event.source}</span>}
+                <span>{locale === "es" ? "Actualizado" : "Updated"} <TimeAgo iso={event.lastSeenAt} /></span>
+                {event.unconfirmed && <Badge variant="warning">{messages.news.unconfirmed}</Badge>}
+                {event.contradictory && <Badge variant="warning">{messages.news.sourcesDisagree}</Badge>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : <EmptyState compact title={messages.news.relatedEvents} />}
     </Panel>
+  );
+}
+
+export function EntityContext({ kind, name, events, impacts, href, locale = DEFAULT_LOCALE }: {
+  kind: EntityKind;
+  name: string;
+  events: EventCardVM[];
+  impacts: { event: EventCardVM; impact: ImpactVM }[];
+  href?: string;
+  locale?: Locale;
+}) {
+  const messages = getMessages(locale);
+  return (
+    <div className="grid min-w-0 gap-2">
+      <NewsSection name={name} events={events} href={href} locale={locale} />
+      {impacts.length > 0 && (
+        <details className="min-w-0 rounded-card border border-border-strong bg-surface">
+          <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-link">
+            {locale === "es" ? "Impactos potenciales" : "Potential impacts"} · {impacts.length} · {messages.common.inferred}
+          </summary>
+          <WorldContextSection kind={kind} name={name} impacts={impacts} locale={locale} />
+        </details>
+      )}
+    </div>
   );
 }

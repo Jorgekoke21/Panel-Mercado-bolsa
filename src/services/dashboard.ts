@@ -1,10 +1,10 @@
 import { MARKET_OVERVIEW } from "@/config/market-overview";
-import { marketRankings } from "@/config/rankings";
+import { dashboardRankings } from "@/config/rankings";
 import { PRIMARY_UNIVERSE } from "@/config/universe";
 import type { BenchmarkDefinition, BenchmarkQuote } from "@/domain/market-data";
 import type { Provenance } from "@/domain/provenance";
 import type { TimeRange } from "@/domain/time-range";
-import { sectorPath } from "@/lib/routes";
+import { sectorPath, withRange } from "@/lib/routes";
 import { buildHeatmap, type HeatmapData } from "./heatmap";
 import { applyGroupIndexReturns, LEVEL_KIND } from "./group-index-returns";
 import {
@@ -39,12 +39,16 @@ export async function getBenchmarks(repos: Repositories, definitions: readonly B
   return { items: definitions.map((definition) => ({ definition, quote: byId.get(definition.id) ?? null })), provenance };
 }
 
+export async function getDashboardMarketRows(repos: Repositories) {
+  const securities = await repos.reference.listSecurities({ indexSlug: PRIMARY_UNIVERSE.indexSlug });
+  return attachMarketData(repos, securities);
+}
+
 export async function getDashboardData(repos: Repositories, range: TimeRange): Promise<DashboardData> {
-  const [securities, benchmarks] = await Promise.all([
-    repos.reference.listSecurities({ indexSlug: PRIMARY_UNIVERSE.indexSlug }),
+  const [{ rows, provenance }, benchmarks] = await Promise.all([
+    getDashboardMarketRows(repos),
     getBenchmarks(repos),
   ]);
-  const { rows, provenance } = await attachMarketData(repos, securities);
   const sectors = groupByClassification(rows, "sector", range);
   const universeStats = groupStats(rows, range);
   await applyGroupIndexReturns(repos, [
@@ -53,12 +57,12 @@ export async function getDashboardData(repos: Repositories, range: TimeRange): P
   ]);
   return {
     range,
-    universe: { label: PRIMARY_UNIVERSE.label, indexSlug: PRIMARY_UNIVERSE.indexSlug, securities: securities.length },
+    universe: { label: PRIMARY_UNIVERSE.label, indexSlug: PRIMARY_UNIVERSE.indexSlug, securities: rows.length },
     benchmarks,
-    heatmap: buildHeatmap(rows, range, "sector", sectorPath),
+    heatmap: buildHeatmap(rows, range, "sector", (slug) => withRange(sectorPath(slug), range)),
     sectors,
     universeStats,
-    rankings: computeRankings(rows, marketRankings(range)),
+    rankings: computeRankings(rows, dashboardRankings(range)),
     marketProvenance: provenance,
   };
 }

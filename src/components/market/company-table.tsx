@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { type TimeRange } from "@/domain/time-range";
-import { formatCompact, formatNumber, formatPrice } from "@/lib/format";
+import { formatCompact, formatNumber, formatPrice, formatRatio } from "@/lib/format";
 import { industryPath, sectorPath } from "@/lib/routes";
 import type { MarketRow } from "@/services/market-rows";
 import { Badge } from "@/components/ui/badge";
@@ -24,10 +24,11 @@ export type CompanyColumn =
   | "change"
   | "marketCap"
   | "volume"
+  | "relativeVolume"
   | "rsi";
 
 /** Columnas con datos de mercado (en Fase 1 son DEMO y se marcan en la cabecera). */
-const MARKET_COLUMNS = new Set<CompanyColumn>(["price", "change", "marketCap", "volume", "rsi"]);
+const MARKET_COLUMNS = new Set<CompanyColumn>(["price", "change", "marketCap", "volume", "relativeVolume", "rsi"]);
 
 interface CompanyTableProps {
   rows: readonly MarketRow[];
@@ -48,7 +49,7 @@ export function CompanyTable({ rows, columns, range, caption, marketDataIsDemo, 
   const labels: Record<CompanyColumn, string> = {
     company: messages.common.company, sector: messages.common.sector, industry: messages.common.industry, subIndustry: locale === "es" ? "Subindustria" : "Sub-industry",
     exchange: messages.market.exchange, country: locale === "es" ? "Sede" : "HQ", price: messages.market.price, change: locale === "es" ? "Variación" : "Change",
-    marketCap: locale === "es" ? "Cap. bursátil" : "Mkt cap", volume: messages.market.volume, rsi: "RSI 14",
+    marketCap: locale === "es" ? "Cap. bursátil" : "Mkt cap", volume: messages.market.volume, relativeVolume: messages.market.relativeVolume, rsi: "RSI 14",
   };
   return (
     <Table caption={caption}>
@@ -129,6 +130,8 @@ export function CompanyTable({ rows, columns, range, caption, marketDataIsDemo, 
                     return <Td key={c} numeric>{formatCompact(s?.marketCap, row.summary.currency, locale)}</Td>;
                   case "volume":
                     return <Td key={c} numeric>{formatCompact(s?.volume, null, locale)}</Td>;
+                  case "relativeVolume":
+                    return <Td key={c} numeric>{formatRatio(s?.relativeVolume, 2, locale)}</Td>;
                   case "rsi":
                     return <Td key={c} numeric>{formatNumber(s?.rsi14, 1, locale)}</Td>;
                 }

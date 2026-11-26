@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
  *   </EntityPage>
  */
 export function EntityPage({ children }: { children: ReactNode }) {
-  return <div className="flex min-w-0 flex-col gap-2 p-2">{children}</div>;
+  return <div className="detail-page flex min-w-0 flex-col gap-3 p-3 lg:p-4">{children}</div>;
 }
 
 /** Rejilla principal + lateral (se apila en pantallas estrechas). */

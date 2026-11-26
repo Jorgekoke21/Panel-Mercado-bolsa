@@ -26,9 +26,9 @@ export function AppShell({
     <div className="flex min-h-screen">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b-2 border-border-brand bg-bg pr-3 pl-24 md:pl-4">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b-2 border-border-brand bg-bg pr-2 pl-24 md:gap-3 md:pr-3 md:pl-4">
           <CompanySearch entries={searchEntries} />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <MarketStatusBadge status={marketStatus} universeSize={universeSize} locale={locale} />
             <LanguageSwitcher />
           </div>
@@ -43,23 +43,26 @@ export function AppShell({
 
 /**
  * Estado global de los datos de mercado: REAL (todas las securities con la última sesión), PARTIAL o
- * DEMO. Los benchmarks de la cinta superior (índices, VIX, DXY, materias primas, tipos) siguen DEMO.
+ * DEMO.
  */
 function MarketStatusBadge({ status, universeSize, locale }: { status: MarketDataStatusSummary | null; universeSize: number; locale: Locale }) {
   const messages = getMessages(locale);
   if (!status || status.realSecurities === 0) {
     return (
       <Badge variant="demo" title={messages.market.marketStatusDemo}>
-        {messages.market.marketData}: {locale === "es" ? "demo" : "demo"}
+        <span className="hidden xl:inline">{messages.market.marketData} ·</span> Demo
       </Badge>
     );
   }
   const partial = universeSize > 0 && status.realSecurities < universeSize;
-  const title = `${interpolate(messages.market.endOfDayPrices, { provider: status.sourceLabel ?? (locale === "es" ? "el proveedor" : "the provider"), date: formatDate(status.asOf, locale) })} ${status.realSecurities}/${universeSize} ${locale === "es" ? "valores tienen datos reales" : "securities have real data"}${partial ? messages.market.missingRemainder : ""}. ${messages.market.benchmarkDemo}`;
-  const state = partial ? (locale === "es" ? "parcial" : "partial") : (locale === "es" ? "real" : "real");
+  const title = `${interpolate(messages.market.endOfDayPrices, { provider: status.sourceLabel ?? (locale === "es" ? "el proveedor" : "the provider"), date: formatDate(status.asOf, locale) })} ${status.realSecurities}/${universeSize} ${locale === "es" ? "valores tienen datos reales" : "securities have real data"}${partial ? messages.market.missingRemainder : ""}.`;
+  const state = partial ? (locale === "es" ? "parcial" : "partial") : "real";
   return (
     <Badge variant={partial ? "warning" : "official"} title={title}>
-      {messages.market.marketData}: {partial ? `${state} ${status.realSecurities}/${universeSize}` : state} · EOD {formatDate(status.asOf, locale)}
+      <span className="hidden xl:inline">{messages.market.marketData}: {state} ·</span>
+      <span className="sr-only xl:hidden">{messages.market.marketData}, {state}</span>
+      <span>{universeSize > 0 ? `${status.realSecurities}/${universeSize}` : "EOD"}</span>
+      <span className="hidden xl:inline">· EOD {formatDate(status.asOf, locale)}</span>
     </Badge>
   );
 }

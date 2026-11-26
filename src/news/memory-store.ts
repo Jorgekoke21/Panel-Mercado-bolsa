@@ -34,9 +34,9 @@ export class MemoryNewsStore implements NewsStore {
 
   async addSyndication(articleId: number, publisherKey: string, count: number): Promise<void> {
     const a = this.articles.find((x) => x.id === articleId);
-    if (!a) return;
+    if (!a || a.article.publisherKey === publisherKey || a.alsoSeenOn.includes(publisherKey) || a.alsoSeenOn.length >= 10) return;
     a.syndicationCount += count;
-    if (!a.alsoSeenOn.includes(publisherKey) && a.alsoSeenOn.length < 10) a.alsoSeenOn.push(publisherKey);
+    a.alsoSeenOn.push(publisherKey);
   }
 
   async loadActiveSeeds(since: Date): Promise<EventSeed[]> {

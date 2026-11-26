@@ -27,8 +27,8 @@ export const NAVIGATION: readonly NavSection[] = [
     id: "global",
     label: "Global",
     items: [
-      { id: "world", label: "World", href: null, availableInPhase: "4–5" },
-      { id: "commodities", label: "Commodities", href: null, availableInPhase: "4" },
+      { id: "world", label: "World", href: "/world" },
+      { id: "commodities", label: "Commodities", href: "/commodities" },
       { id: "news", label: "World Pulse", href: "/news" },
     ],
   },
@@ -45,8 +45,8 @@ export const NAVIGATION: readonly NavSection[] = [
     id: "tools",
     label: "Tools",
     items: [
-      { id: "screener", label: "Screener", href: null, availableInPhase: "3" },
-      { id: "compare", label: "Compare", href: null, availableInPhase: "3" },
+      { id: "screener", label: "Screener", href: "/screener" },
+      { id: "compare", label: "Compare", href: "/compare" },
       { id: "watchlist", label: "Watchlist", href: "/watchlist" },
       { id: "ask", label: "Ask MarketRadar", href: "/ask" },
     ],
@@ -57,6 +57,7 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (!item.href) return false;
   if (item.href === "/") return pathname === "/";
   const related: Record<string, string[]> = {
+    "/commodities": ["/commodities", "/commodity/"],
     "/markets": ["/markets", "/index/"],
     "/sectors": ["/sectors", "/sector/", "/industry/"],
     "/companies": ["/companies", "/company/"],

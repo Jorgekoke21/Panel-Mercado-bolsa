@@ -191,6 +191,7 @@ export class GdeltSource implements NewsSource {
     const started = Date.now();
     let consecutiveFailures = 0;
     let done = 0;
+    let succeeded = 0;
     for (const q of queries) {
       // Circuit breaker: si GDELT limita o no responde 3 veces seguidas, se para y se reintenta en la próxima ejecución.
       if (consecutiveFailures >= 3) {
@@ -216,6 +217,7 @@ export class GdeltSource implements NewsSource {
         const found = parseGdeltResponse(body, q.id);
         ctx.log?.(`  gdelt ${q.id}: ${found.length}`);
         articles.push(...found);
+        succeeded++;
         consecutiveFailures = 0;
       } catch (error) {
         consecutiveFailures++;
@@ -223,6 +225,7 @@ export class GdeltSource implements NewsSource {
         warnings.push(`${q.id}: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
-    return { articles, requests: this.http.requestCount - before, cursor: { companyOffset: nextOffset }, warnings };
+    if (done > 0 && succeeded === 0) throw new Error("No GDELT query succeeded: " + warnings.slice(0, 2).join(" | "));
+    return { articles, requests: this.http.requestCount - before, cursor: { companyOffset: succeeded === queries.length ? nextOffset : ctx.cursor.companyOffset ?? 0 }, warnings };
   }
 }

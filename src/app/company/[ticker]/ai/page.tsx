@@ -11,7 +11,7 @@ import type { LearnConcept } from "@/intelligence/ask-router";
 import { formatCompact, formatPercent, formatRatio, formatInteger } from "@/lib/format";
 import { companyPath } from "@/lib/routes";
 import { getCompanyIntelligence, getLearnCard, type ImpactItem, LEARN_CONCEPTS } from "@/services/intelligence";
-import { loadCompanyHeader } from "../load";
+import { loadCompanyWithHistory } from "../load";
 import { getServerMessages } from "@/i18n/server";
 import { classificationLabel } from "@/i18n/classification";
 import { horizonLabel, mechanismLabel } from "@/i18n/domain";
@@ -45,7 +45,7 @@ function ImpactList({ items, empty, locale }: { items: ImpactItem[]; empty: stri
 export default async function CompanyIntelligencePage({ params, searchParams }: PageProps<"/company/[ticker]/ai">) {
   const { locale, messages } = await getServerMessages();
   const [{ ticker }, query] = await Promise.all([params, searchParams]);
-  const header = await loadCompanyHeader(ticker);
+  const header = await loadCompanyWithHistory(ticker);
   const now = new Date();
   const repos = getRepositories();
   const concept = (LEARN_CONCEPTS.find((c) => c.concept === query.learn)?.concept ?? "pe") as LearnConcept;

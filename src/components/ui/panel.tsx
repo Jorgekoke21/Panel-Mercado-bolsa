@@ -30,22 +30,23 @@ export function Panel({ title, subtitle, actions, children, className, bodyClass
   const style = tone ? ({ "--mr-stripe": SECTION_STRIPE[tone] } as CSSProperties) : undefined;
   return (
     <section
+      data-panel=""
       id={id}
       aria-labelledby={title ? headingId : undefined}
       style={style}
       className={cn("flex min-w-0 flex-col overflow-hidden rounded-card border-2 border-border-brand bg-surface", tone && "mr-stripe pt-1", className)}
     >
       {(title || actions) && (
-        <header className="flex min-h-9 items-center gap-2 border-b border-border px-3 py-1.5">
-          <div className="flex min-w-0 flex-1 items-baseline gap-2">
+        <header className="flex min-h-9 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2">
             {title && (
-              <h2 id={headingId} className="shrink-0 text-[13.5px] leading-tight font-bold text-fg">
+              <h2 id={headingId} className="min-w-0 text-[13.5px] leading-tight font-bold text-fg">
                 {title}
               </h2>
             )}
             {subtitle && <span className="min-w-0 truncate text-[11.5px] text-fg-muted">{subtitle}</span>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
+          {actions && <div className="flex max-w-full flex-wrap items-center gap-1.5">{actions}</div>}
         </header>
       )}
       <div className={cn("min-h-0 flex-1", surface === "data" && "mr-data bg-bg", bodyClassName)}>{children}</div>

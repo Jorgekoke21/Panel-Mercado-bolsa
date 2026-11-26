@@ -91,7 +91,7 @@ export type CompanyLookup =
   | { kind: "redirect"; ticker: string }
   | { kind: "not_found" };
 
-export async function getCompanyHeader(repos: Repositories, tickerParam: string): Promise<CompanyLookup> {
+export async function getCompanyHeader(repos: Repositories, tickerParam: string, marketMode: "history" | "snapshot" = "history"): Promise<CompanyLookup> {
   const ticker = parseTickerParam(tickerParam);
   if (!ticker) return { kind: "not_found" };
   if (ticker !== decodeURIComponent(tickerParam)) return { kind: "redirect", ticker };
@@ -99,17 +99,19 @@ export async function getCompanyHeader(repos: Repositories, tickerParam: string)
   const security = await repos.reference.getSecurityByTicker(ticker);
   if (!security) return { kind: "not_found" };
 
-  const [listings, memberships, themes] = await Promise.all([
+  const [listings, memberships, themes, stored] = await Promise.all([
     repos.reference.listCompanySecurities(security.companyId),
     repos.reference.listIndexMemberships(security.securityId),
     repos.reference.listCompanyThemes(security.companyId),
+    marketMode === "snapshot" ? attachMarketData(repos, [security]) : null,
   ]);
-  const real = await getCompanyMarketData(repos, security, { listingsOfIssuer: listings.length });
+  const hasRealSnapshot = stored && !stored.provenance.isDemo && stored.rows[0]?.snapshot;
+  const real = hasRealSnapshot ? null : await getCompanyMarketData(repos, security, { listingsOfIssuer: listings.length });
   // O todo real (valor sincronizado) o todo DEMO: nunca una mezcla silenciosa.
   const market =
-    real.kind === "real"
+    real?.kind === "real"
       ? { rows: [{ ticker: security.ticker, summary: security, snapshot: real.snapshot }], provenance: real.provenance }
-      : await attachMarketData(repos, [security]);
+      : stored ?? await attachMarketData(repos, [security]);
   const c = security.classification;
   const crumbs: EntityCrumb[] = c
     ? [
@@ -129,7 +131,7 @@ export async function getCompanyHeader(repos: Repositories, tickerParam: string)
       crumbs,
       row: market.rows[0] ?? { ticker: security.ticker, summary: security, snapshot: null },
       provenance: market.provenance,
-      realMarketData: real.kind === "real" ? real : null,
+      realMarketData: real?.kind === "real" ? real : null,
     },
   };
 }

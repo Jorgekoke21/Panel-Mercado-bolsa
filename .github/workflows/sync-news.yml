@@ -1,0 +1,38 @@
+name: Ingest MarketRadar news
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketradar-news
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.MARKETRADAR_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MARKETRADAR_SUPABASE_SERVICE_KEY }}
+      SEC_USER_AGENT: ${{ secrets.MARKETRADAR_SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx tsx --conditions=react-server scripts/sync/cli.ts auto --only news
+      - name: Repair unfinished or legacy news groups
+        if: github.event_name == 'workflow_dispatch'
+        run: npx tsx --conditions=react-server scripts/sync/cli.ts news-recluster --days 7
+      - name: Report provider freshness
+        if: always()
+        run: npx tsx --conditions=react-server scripts/sync/cli.ts news-report >> "$GITHUB_STEP_SUMMARY"

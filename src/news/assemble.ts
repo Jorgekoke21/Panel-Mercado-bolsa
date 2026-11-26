@@ -214,7 +214,7 @@ export function assembleEvent(articles: readonly EventArticle[], ctx: AssembleCo
     status: eventStatus(firstSeenAt, lastSeenAt, ctx.now),
     firstSeenAt,
     lastSeenAt,
-    articleCount: articles.reduce((n, a) => n + 1 + Math.max(0, a.syndicationCount - 1), 0),
+    articleCount: articles.length,
     independentSources: independent,
     hasOfficialSource,
     confidence,

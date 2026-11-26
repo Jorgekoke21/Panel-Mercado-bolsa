@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+.detail-page [data-panel] { border-width: 1px; border-color: var(--mr-border-strong); }
+.detail-page [data-panel] > header > div:first-child { flex-basis: 10rem; }
+.detail-page [data-panel] > header h2 { overflow-wrap: anywhere; }
+.detail-page nav { overscroll-behavior-x: contain; }
+[id^="business-"] { scroll-margin-top: 10rem; }
+.business-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--mr-fg-muted); }
+.business-source-reference { display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; padding: .25rem 0; text-align: left; font-size: 11px; line-height: 1.4; font-weight: 650; color: var(--mr-link); cursor: pointer; }
+.business-source-reference:hover { text-decoration: underline; }
+.business-geographic-chips .business-source-reference { border: 1px solid var(--mr-border-strong); border-radius: 4px; background: var(--mr-surface-raised); padding: .5rem .625rem; color: var(--mr-fg); }
+.business-sticky-nav { position: sticky; top: 6.25rem; z-index: 9; display: flex; gap: .25rem; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--mr-border-strong); border-radius: var(--mr-radius-card); background: var(--mr-bg); padding: .375rem; }
+.business-evidence-drawer { position: fixed; inset: 0 0 0 auto; width: min(38rem, 100%); height: 100dvh; max-height: 100dvh; max-width: 100%; margin: 0; padding: 0; border: 0; border-left: 2px solid var(--mr-border-brand); background: var(--mr-surface); color: var(--mr-fg); overflow-y: auto; overscroll-behavior: contain; }
+.business-evidence-drawer::backdrop { background: rgb(11 11 11 / .5); }
+@media (prefers-reduced-motion: no-preference) { html:has(.business-sticky-nav) { scroll-behavior: smooth; } }
+
 /*
  * MarketRadar — tokens de diseño · FINANCIAL BRUTALISM.
  * Guía completa: docs/design/MARKETRADAR_VISUAL_SYSTEM.md

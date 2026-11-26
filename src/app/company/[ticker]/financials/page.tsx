@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SecSourceBadge, SecSourceNote } from "@/components/market/sec-source-note";
 import { StatementTable } from "@/components/market/statement-table";
 import { EmptyState } from "@/components/states/empty-state";
+import { DetailGroup } from "@/components/entity/detail-disclosure";
 import { Panel } from "@/components/ui/panel";
 import { getRepositories } from "@/data/registry";
 import { companyPath } from "@/lib/routes";
@@ -9,6 +10,8 @@ import { getFinancialsView } from "@/services/company-fundamentals";
 import { loadCompanyHeader } from "../load";
 import { getServerMessages } from "@/i18n/server";
 import { financialTerm } from "@/i18n/domain";
+import { formatDate } from "@/lib/format";
+import { filingIndexUrl } from "@/lib/sec-links";
 import { segmentGroupClass, segmentItemClass } from "@/components/ui/styles";
 
 const VIEWS = [
@@ -58,10 +61,15 @@ export default async function CompanyFinancialsPage({ params, searchParams }: Pa
                 </Link>
               ))}
             </nav>
-            <SecSourceBadge profile={data.profile} />
+            <SecSourceBadge profile={data.profile} locale={locale} />
           </>
         }
       >
+        {data.columns[0] && <p className="border-b border-border px-3 py-2 text-xs text-fg-secondary">
+          {locale === "es" ? "Último periodo incluido" : "Latest period included"} · <strong>{formatDate(data.columns[0].end, locale)}</strong>
+          {data.latestFiling && <> · <a href={filingIndexUrl(data.profile.cik, data.latestFiling.accessionNumber)} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">{data.latestFiling.form} · {locale === "es" ? "presentado" : "filed"} {formatDate(data.latestFiling.filingDate, locale)}</a></>}
+          <span className="block text-fg-muted">{locale === "es" ? "Estados de formularios 10-Q y 10-K. Los anuncios 8-K se consultan en Resultados." : "Statements use 10-Q and 10-K filings. See Earnings for 8-K announcements."} <Link href={companyPath(header.security.ticker, "earnings")} className="text-link hover:underline">{messages.company.earnings} ↗</Link></span>
+        </p>}
         {data.columns.length === 0 ? (
           <EmptyState compact title={messages.company.periodsUnavailable} />
         ) : (
@@ -73,15 +81,15 @@ export default async function CompanyFinancialsPage({ params, searchParams }: Pa
             ))}
           </div>
         )}
-        <SecSourceNote profile={data.profile} latestFiling={data.latestFiling} />
+        <SecSourceNote profile={data.profile} locale={locale} />
       </Panel>
 
       {notAvailable.length > 0 && (
-        <Panel title={messages.company.itemsUnavailable} subtitle={locale === "es" ? `${notAvailable.length} de ${data.coverage.length} partidas` : `${notAvailable.length} of ${data.coverage.length} line items`}>
+        <DetailGroup label={messages.company.itemsUnavailable + " · " + notAvailable.length}>
           <dl className="px-2.5 py-1">
             {notAvailable.map((c) => (
               <div key={c.lineItem} className="flex gap-3 border-b border-border/60 py-1 text-2xs last:border-b-0">
-                <dt className="w-48 shrink-0 font-mono text-fg-secondary">{financialTerm(locale, c.lineItem)}</dt>
+                <dt className="w-2/5 shrink-0 text-fg-secondary">{financialTerm(locale, c.lineItem)}</dt>
                 <dd className="text-fg-muted">
                   <span className="mr-1 font-semibold text-fg-secondary uppercase">{c.status.replaceAll("_", " ")}</span>
                   {c.reason}
@@ -89,7 +97,7 @@ export default async function CompanyFinancialsPage({ params, searchParams }: Pa
               </div>
             ))}
           </dl>
-        </Panel>
+        </DetailGroup>
       )}
     </div>
   );

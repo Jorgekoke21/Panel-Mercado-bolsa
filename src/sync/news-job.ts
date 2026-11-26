@@ -118,6 +118,22 @@ export async function runNewsJob(db: Db, store: NewsStore, ctx: NewsContextData,
     : await db.from("sync_runs").insert({ provider: "marketradar", job_type: "news_ingest", scope: options.only?.join(",") || "all", status: "running", started_at: startedAt, params: { force: !!options.force, only: options.only ? [...options.only] : null } }).select("id").single();
   if (run?.error) throw new Error(`sync_runs: ${run.error.message}`);
 
+  const runId = run?.data?.id ?? null;
+  try {
+    return await ingestSources(db, store, ctx, options, runId);
+  } catch (error) {
+    if (runId) {
+      const closed = await db.from("sync_runs").update({
+        status: "failed", finished_at: new Date().toISOString(),
+        errors: [{ kind: "job", message: error instanceof Error ? error.message : String(error) }],
+      }).eq("id", runId);
+      if (closed.error) options.log("Could not record failed news run: " + closed.error.message);
+    }
+    throw error;
+  }
+}
+
+async function ingestSources(db: Db, store: NewsStore, ctx: NewsContextData, options: NewsJobOptions, runId: string | null): Promise<NewsJobResult> {
   const stateRows = await db.from("news_source_state").select("source_id, last_success_at, last_attempt_at, cursor");
   if (stateRows.error) throw new Error(`news_source_state: ${stateRows.error.message}`);
   const state = new Map((stateRows.data as SourceStateRow[]).map((r) => [r.source_id, r]));
@@ -153,14 +169,7 @@ export async function runNewsJob(db: Db, store: NewsStore, ctx: NewsContextData,
     }
   }
 
-  let metrics: PipelineMetrics;
-  try {
-    ({ metrics } = await runNewsPipeline(batches, { gazetteer: ctx.gazetteer, graph: ctx.graph, store, now: options.now, companyWeight: ctx.companyWeight }));
-  } catch (error) {
-    // La ejecución nunca queda "running": se cierra como fallida con el error (sin secretos).
-    if (run?.data) await db.from("sync_runs").update({ status: "failed", finished_at: new Date().toISOString(), errors: [{ kind: "pipeline", message: error instanceof Error ? error.message : String(error) }] as unknown as JsonValue }).eq("id", run.data.id);
-    throw error;
-  }
+  const { metrics } = await runNewsPipeline(batches, { gazetteer: ctx.gazetteer, graph: ctx.graph, store, now: options.now, companyWeight: ctx.companyWeight });
   if (!options.dryRun) {
     for (const row of pendingState) {
       const u = await db.from("news_source_state").upsert({ ...row, last_inserted: metrics.bySource[row.source_id]?.inserted ?? 0 }, { onConflict: "source_id" });
@@ -168,7 +177,7 @@ export async function runNewsJob(db: Db, store: NewsStore, ctx: NewsContextData,
     }
   }
   const errors = report.filter((r) => r.status === "error");
-  if (run?.data) {
+  if (runId) {
     const f = await db
       .from("sync_runs")
       .update({
@@ -181,10 +190,10 @@ export async function runNewsJob(db: Db, store: NewsStore, ctx: NewsContextData,
         warnings: report.filter((r) => r.message && r.status === "ok").map((r) => ({ kind: "source", message: `${r.id}: ${r.message}` })) as unknown as JsonValue,
         metrics: { ...metrics, sources: report } as unknown as JsonValue,
       })
-      .eq("id", run.data.id);
+      .eq("id", runId);
     if (f.error) throw new Error(`sync_runs: ${f.error.message}`);
   }
-  return { metrics, sources: report, runId: run?.data?.id ?? null };
+  return { metrics, sources: report, runId };
 }
 
 /**

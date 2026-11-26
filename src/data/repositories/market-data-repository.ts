@@ -24,6 +24,7 @@ export interface MarketDataRepository {
 export interface MarketDataStatusSummary {
   /** Securities con instantánea real de la última sesión. 0 ⇒ todo DEMO. */
   realSecurities: number;
+  universeSize?: number;
   asOf: string | null;
   sourceLabel: string | null;
 }

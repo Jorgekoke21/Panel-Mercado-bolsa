@@ -79,7 +79,7 @@ page.tsx ──► service(getRepositories(), params) ──► ReferenceReposit
 | `/index/[slug]` | Ficha de índice |
 | `/sectors` · `/sector/[slug]` | Sectores |
 | `/industry/[slug]` · `/industry/[slug]/[subSlug]` | Industria GICS · sub-industria |
-| `/companies` · `/company/[ticker]` (+ `/financials`, `/valuation`, `/technical`, `/news`, `/earnings`, `/peers`, `/ai`) | Empresas |
+ | `/companies` · `/company/[ticker]` (+ `/business`, `/financials`, `/valuation`, `/technical`, `/news`, `/earnings`, `/peers`, `/ai`) | Empresas |
 | `/watchlist` | Esqueleto (Fase 6) |
 | `/dev/ui` | Galería del design system (404 en producción) |
 

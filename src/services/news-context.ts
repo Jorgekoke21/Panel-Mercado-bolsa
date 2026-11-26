@@ -1,4 +1,5 @@
 import type { SecurityMarketSnapshot } from "@/domain/market-data";
+import { commodityHref } from "@/commodities/catalog";
 import type { SecuritySummary } from "@/domain/reference";
 import type { TimeRange } from "@/domain/time-range";
 import { buildRelationGraph, type RelationGraph } from "@/knowledge/graph";
@@ -82,6 +83,8 @@ async function buildContext(repos: Repositories): Promise<NewsWebContext> {
         }
         case "index":
           return indexPath(parsed.key);
+        case "commodity":
+          return commodityHref(parsed.key) ?? `/news?node=${encodeURIComponent(node)}`;
         default:
           return `/news?node=${encodeURIComponent(node)}`;
       }

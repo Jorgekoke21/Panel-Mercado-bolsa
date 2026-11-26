@@ -1,7 +1,7 @@
 {{Short description|List of companies in the S&P 500}}
+{{for|a list of previous components of the index|Historical components of the S&P 500}}
 {{Use American English|date=August 2026}}
 {{Use mdy dates|date=August 2026}}
-{{for|a list of previous components of the index|Historical components of the S&P 500}}
 [[File:S&P 500 Headquarters.svg|thumb|Locations of headquarters of the components of the S&P 500]]
 The [[S&P 500]] is a [[stock market index]] maintained by [[S&P Dow Jones Indices]]. It comprises 503 [[common stock]]s which are issued by 500 companies with large [[market capitalization]]s, including two share classes of stock from three of its component companies: [[Alphabet Inc.|Alphabet]], [[Fox Corporation]] and [[News Corp]]. The index includes about 80% of the American stock market by capitalization. It is weighted by [[Capitalization-weighted index#Free-float weighting|free-float]] market capitalization.<ref name=Methodology>{{cite web | title=S&P U.S. Indices Methodology | url=https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-us-indices.pdf |publisher=[[S&P Global]] |date=June 2026}}</ref> An updated weighting of each component is available [https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy online].
 
@@ -16,6 +16,7 @@ The [[S&P 500]] is a [[stock market index]] maintained by [[S&P Dow Jones Indice
  3. Most of the dates in the "Date added" column agree with the date in the Standard & Poors spreadsheet that first included the new company, but others list the last day of trading when the replaced company was considered part of the index (i.e., the prior business day). Interested parties are invited to participate in the discussion near the end of the "talk" page in the section titled "Dates of changes for newly added S&P 500 components".
 
 Thanks -->
+
 == S&P 500 component stocks ==
 {{sticky header}}
 {| class="wikitable sortable mw-collapsible sticky-header" id="constituents"
@@ -1175,15 +1176,6 @@ Thanks -->
 || 0001175454 
 || 2000
 |-
-|| {{NyseSymbol|CTVA}}
-|| [[Corteva]]
-|| Materials 
-|| Fertilizers & Agricultural Chemicals 
-|| [[Indianapolis]], Indiana
-|| 2019-06-03 
-|| 0001755672 
-|| 2019
-|-
 || {{NasdaqSymbol|CSGP}}
 || [[CoStar Group]]
 || Real Estate
@@ -1391,7 +1383,7 @@ Thanks -->
 || 0000715957 
 || 1983
 |-
-|| {{NyseSymbol|DPZ}}
+|| {{NasdaqSymbol|DPZ}}
 || [[Domino's]]
 || Consumer Discretionary
 || Restaurants 
@@ -1624,7 +1616,7 @@ Thanks -->
 || 0001095073 
 || 1973
 |-
-|| {{NyseSymbol|EVRG}}
+|| {{NasdaqSymbol|EVRG}}
 || [[Evergy]]
 || Utilities 
 || Electric Utilities
@@ -1678,7 +1670,7 @@ Thanks -->
 || 0001324424
 || 1996
 |-
-|| {{NasdaqSymbol|EXPD}}
+|| {{NyseSymbol|EXPD}}
 || [[Expeditors International]]
 || Industrials
 || Air Freight & Logistics
@@ -2282,7 +2274,7 @@ Thanks -->
 || 1859
 |-
 || {{NasdaqSymbol|PODD}}
-|| Insulet Corporation
+|| [[Insulet Corporation]]
 || Health Care
 || Health Care Equipment
 || [[Acton, Massachusetts]]
@@ -2451,14 +2443,6 @@ Thanks -->
 || 1975-06-30 
 || 0000019617
 || 2000 (1799 / 1871)
-|-
-|| {{NyseSymbol|KVUE}}
-|| [[Kenvue]]|| Consumer Staples 
-|| Personal Care Products 
-|| [[Skillman, New Jersey]] 
-|| 2023-08-25
-|| 0001944048 
-|| 2022 ([[Johnson & Johnson]] spinoff)
 |-
 || {{NasdaqSymbol|KDP}}
 || [[Keurig Dr Pepper]]
@@ -2785,7 +2769,7 @@ Thanks -->
 || 1940
 |-
 || {{NyseSymbol|MCK}}
-|| [[McKesson Corporation]]
+|| [[McKesson]]
 || Health Care 
 || Health Care Distributors 
 || [[Irving, Texas]] 
@@ -3146,12 +3130,21 @@ Thanks -->
 |-
 || {{NyseSymbol|OXY}}
 || [[Occidental Petroleum]]
-|| Energy 
+|| Energy
 || Oil & Gas Exploration & Production
 || [[Houston]], Texas
-|| 1957-03-04 
-|| 0000797468 
+|| 1957-03-04
+|| 0000797468
 || 1920
+|-
+|| {{NasdaqSymbol|OKTA}}
+|| [[Okta, Inc.]]
+|| Information Technology
+|| Application Software
+|| [[San Francisco]], California
+|| 2026-11-04
+|| 0001660134
+|| 2009
 |-
 || {{NasdaqSymbol|ODFL}}
 || [[Old Dominion Freight Line|Old Dominion]]
@@ -3242,15 +3235,6 @@ Thanks -->
 || 2023-06-20 
 || 0001327567 
 || 2005
-|-
-|| {{NasdaqSymbol|PSKY}}
-|| [[Paramount Skydance|Paramount Skydance Corporation]]
-|| Communication Services
-|| Movies & Entertainment
-|| [[Los Angeles]], California 
-|| 1994-09-30
-|| 0002041610 
-|| 2025 ([[Paramount Pictures]] 1912)
 |-
 || {{NyseSymbol|PH}}
 || [[Parker Hannifin]]
@@ -3414,6 +3398,15 @@ Thanks -->
 || 0001137774 
 || 1875
 |-
+|| {{NasdaqSymbol|PTC}}
+|| [[PTC Inc.]]
+|| Information Technology 
+|| Application Software 
+|| [[Boston]], Massachusetts 
+|| 2021-04-20 
+|| 0000857005 
+|| 1985
+|-
 || {{NyseSymbol|PEG}}
 || [[Public Service Enterprise Group]]
 || Utilities 
@@ -3422,15 +3415,6 @@ Thanks -->
 || 1957-03-04 
 || 0000788784 
 || 1903
-|-
-|| {{NasdaqSymbol|PTC}}
-|| [[PTC (software company)|PTC Inc.]]
-|| Information Technology 
-|| Application Software 
-|| [[Boston]], Massachusetts 
-|| 2021-04-20 
-|| 0000857005 
-|| 1985
 |-
 || {{NyseSymbol|PSA}}
 || [[Public Storage]]
@@ -3450,14 +3434,14 @@ Thanks -->
 || 0000822416 
 || 1956
 |-
-|| {{NyseSymbol|PWR}}
-|| [[Quanta Services]]
-|| Industrials
-|| Construction & Engineering
-|| [[Houston]], Texas 
-|| 2009-07-01
-|| 0001050915
-|| 1997
+|| {{NyseSymbol|Q}}
+|| [[Qnity Electronics]]
+|| Information Technology
+|| Semiconductor Materials & Equipment
+|| [[Wilmington, Delaware]] 
+|| 2025-11-03
+|| 0002058873 
+|| 2025
 |-
 || {{NasdaqSymbol|QCOM}}
 || [[Qualcomm]]
@@ -3468,6 +3452,15 @@ Thanks -->
 || 0000804328 
 || 1985
 |-
+|| {{NyseSymbol|PWR}}
+|| [[Quanta Services]]
+|| Industrials
+|| Construction & Engineering
+|| [[Houston]], Texas 
+|| 2009-07-01
+|| 0001050915
+|| 1997
+|-
 || {{NyseSymbol|DGX}}
 || [[Quest Diagnostics]]
 || Health Care
@@ -3476,15 +3469,6 @@ Thanks -->
 || 2002-12-12 
 || 0001022079 
 || 1967
-|-
-|| {{NyseSymbol|Q}}
-|| [[Qnity Electronics]]
-|| Information Technology
-|| Semiconductor Materials & Equipment
-|| [[Wilmington, Delaware]] 
-|| 2025-11-03
-|| 0002058873 
-|| 2025
 |-
 || {{NyseSymbol|RL}}
 || [[Ralph Lauren Corporation]]
@@ -3512,15 +3496,6 @@ Thanks -->
 || 2026-08-18
 || 0001713445
 || 2005
-|-
-|| {{NyseSymbol|RTX}}
-|| [[RTX Corporation]]
-|| Industrials 
-|| Aerospace & Defense 
-|| [[Waltham, Massachusetts]]
-|| 1957-03-04
-|| 0000101829 
-|| 1922
 |-
 || {{NyseSymbol|O}}
 || [[Realty Income]]
@@ -3568,7 +3543,7 @@ Thanks -->
 || 1998 (1981)
 |-
 || {{NyseSymbol|RMD}}
-|| [[ResMed]]|
+|| [[ResMed]]
 || Health Care
 || Health Care Equipment
 || [[San Diego]], California 
@@ -3586,7 +3561,7 @@ Thanks -->
 || 1937
 |-
 || {{NasdaqSymbol|HOOD}}
-|| [[Robinhood Markets]]
+|| [[Robinhood (company)|Robinhood Markets]]
 || Financials 
 || Investment Banking & Brokerage
 || [[Menlo Park, California]] 
@@ -3638,6 +3613,15 @@ Thanks -->
 || 2014-12-05
 || 0000884887
 || 1997
+|-
+|| {{NyseSymbol|RTX}}
+|| [[RTX Corporation]]
+|| Industrials 
+|| Aerospace & Defense 
+|| [[Waltham, Massachusetts]]
+|| 1957-03-04
+|| 0000101829 
+|| 1922
 |-
 || {{NyseSymbol|SPGI}}
 || [[S&P Global]]
@@ -3728,6 +3712,15 @@ Thanks -->
 || 2002-06-26 
 || 0001063761
 || 2003
+|-
+|| {{NyseSymbol|SKYD}}
+|| [[Skydance]]
+|| Communication Services
+|| Movies & Entertainment
+|| [[New York City]], New York 
+|| 1994-09-30
+|| 0002041610 
+|| 2025 ([[Paramount Pictures]] 1912)
 |-
 || {{NasdaqSymbol|SWKS}}
 || [[Skyworks Solutions]]
@@ -4080,11 +4073,20 @@ Thanks -->
 || 0000092230
 || 1872
 |-
+|| {{NyseSymbol|TWLO}}
+|| [[Twilio]]
+|| Information Technology
+|| Systems Software
+|| [[San Francisco]], California
+|| 2026-10-06
+|| 0001447669
+|| 2008
+|-
 || {{NyseSymbol|TYL}}
 || [[Tyler Technologies]]
 || Information Technology
 || Application Software 
-|| [[Plano, Texas]] 
+|| [[Plano, Texas]]
 || 2020-06-22 
 || 0000860731 
 || 1966
@@ -4323,6 +4325,15 @@ Thanks -->
 || 0001396009
 || 1909
 |-
+|| {{NyseSymbol|VYLR}}
+|| [[Vylor]]
+|| Consumer Staples
+|| Agricultural Products & Services
+|| [[Johnston, Iowa]]
+|| 2026-10-01
+|| 0002128626
+|| 2026
+|-
 || {{NyseSymbol|WRB}}
 || [[W. R. Berkley Corporation]]
 || Financials 
@@ -4367,15 +4378,6 @@ Thanks -->
 || 1976-06-30 
 || 0001744489
 || 1923
-|-
-|| {{NasdaqSymbol|WBD}}
-|| [[Warner Bros. Discovery]]
-|| Communication Services 
-|| Broadcasting 
-|| [[New York City]], New York 
-|| 2022-04-11 
-|| 0001437107 
-|| 2022 ([[Warner Bros.]] 1923)
 |-
 || {{NyseSymbol|WM}}
 || [[Waste Management, Inc.|Waste Management]]

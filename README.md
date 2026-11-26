@@ -1,8 +1,10 @@
 # MarketRadar
 
-Terminal personal de inteligencia de mercados. **No** es un broker ni ejecuta operaciones.
+Terminal personal de análisis de mercados con precios de cierre, fundamentales SEC, noticias y herramientas de investigación.
 
-> Estado: **Fase 2B.4 — S&P 500 con datos reales, actualización automática e índices sintéticos, a coste 0 €.** Fundamentales oficiales de la SEC (EDGAR XBRL) para los 500 emisores y precios diarios reales de Alpaca Basic (SIP, gratuito) para las 503 securities. Dashboard, heatmaps, rankings, breadth, sectores, industrias y fichas usan datos REALES; indicadores, rendimientos y agregados los calcula MarketRadar. Siguen en **DEMO** (marcados) los benchmarks de la cinta superior (índices, VIX, DXY, materias primas, tipos), sin fuente gratuita; siguen **MISSING** consenso, forward P/E, PEG, noticias e IA.
+El panel, los rankings y el filtro se basan en los componentes del S&P 500 con precios sincronizados. MarketRadar calcula indicadores y series sintéticas a partir de cierres ajustados por desdoblamientos. Las fichas muestran la fecha y la cobertura de sus datos. Los cierres oficiales de los índices, VIX y DXY requieren una fuente configurada con derechos de publicación.
+
+Pulso global enlaza los titulares a sus fuentes. Los documentos oficiales se agrupan por separado y Mundo resume las menciones directas de la selección. Materias primas muestra observaciones de la EIA y el Banco Mundial cuando hay series disponibles. Negocio usa informes SEC y tiene cobertura parcial. Seguimiento guarda estados y notas en el navegador.
 
 ## Requisitos
 
@@ -42,11 +44,26 @@ npm run sync -- sec-classes            # acciones por clase (portadas XBRL; requ
 npm run sync -- status                 # frescura de los datos
 ```
 
-Actualización automática (0 €): una tarea del Programador de tareas de Windows ejecuta `npm run sync -- auto` cada hora; el comando decide según el calendario de mercado (ver docs/market-data.md). Requiere Docker/Supabase local encendidos.
+La tarea local de Windows ejecuta `npm run sync -- auto` cada hora. El comando usa el calendario bursátil para decidir cuándo hay un cierre definitivo. En GitHub Actions, precios, SEC, noticias, traducciones, materias primas y perfiles tienen horarios propios. `npm run sync -- status` y `npm run sync -- news-report` muestran frescura y errores por fuente. GitHub puede desactivar la programación de repositorios públicos tras 60 días sin actividad.
 
 ```bash
 powershell -ExecutionPolicy Bypass -File scripts/scheduler/register-windows-task.ps1
 ```
+
+## Actualizar una instalación existente
+
+Aplica las migraciones a la base del entorno correspondiente antes de publicar la aplicación. `supabase migration up --local` actualiza la base local conservando los datos. La composición de referencia queda fijada en la revisión del **8 de noviembre de 2026**. En bases existentes, la migración conserva los identificadores y registra las fechas de baja.
+
+```bash
+npx supabase migration up --local
+npm run sync -- news-recluster --days 7 --dry-run
+npm run sync -- news-recluster --days 7
+npm run sync -- alpaca --index sp500
+npm run sync -- commodities
+npm run sync -- business-report
+```
+
+La reparación de noticias mantiene los artículos almacenados y conserva el enlace del evento anterior para el grupo que contiene su titular representativo. Cada evento se reemplaza en una transacción. Los artículos descartados por versiones antiguas solo pueden recuperarse si la fuente aún los publica.
 
 ## Scripts
 
@@ -69,6 +86,8 @@ powershell -ExecutionPolicy Bypass -File scripts/scheduler/register-windows-task
 - [Seed del S&P 500](docs/seed.md)
 - [Market data (proveedores, sync, ajustes)](docs/market-data.md)
 - [Fundamentales SEC EDGAR / XBRL](docs/sec-fundamentals.md)
+- [Perfiles de negocio](docs/business-intelligence.md)
+- [Cobertura de materias primas](docs/commodities.md)
 - [Design system](docs/design-system.md)
 - [Decisiones (ADR)](docs/decisions/)
 

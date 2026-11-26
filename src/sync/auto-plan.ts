@@ -25,6 +25,7 @@ export interface AutoSyncState {
   lastPriceRunAt: string | null;
   force?: boolean;
   secMaxAgeDays?: number;
+  recomputeWithSec?: boolean;
 }
 
 export interface AutoSyncPlan {
@@ -74,7 +75,8 @@ export function planAutoSync(state: AutoSyncState): AutoSyncPlan {
   const sec = state.force === true || !state.lastSecSuccessAt || state.now.getTime() - Date.parse(state.lastSecSuccessAt) > maxAge;
   if (sec) reasons.push(state.lastSecSuccessAt ? `SEC data older than ${state.secMaxAgeDays ?? SEC_MAX_AGE_DAYS} days` : "no SEC sync recorded");
   // Si hay que refrescar la SEC, también se recalculan instantáneas (market cap depende de las acciones).
-  if (sec && !prices && target) {
+  const secNewerThanPrices = !!state.lastSecSuccessAt && (!state.lastPriceRunAt || state.lastSecSuccessAt > state.lastPriceRunAt);
+  if (((sec && state.recomputeWithSec !== false) || secNewerThanPrices) && !prices && target) {
     prices = true;
     reasons.push("recompute snapshots after SEC refresh");
   }

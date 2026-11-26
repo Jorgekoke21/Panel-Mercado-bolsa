@@ -66,7 +66,7 @@ export function CompanySearch({ entries }: { entries: SearchEntry[] }) {
   const { locale, messages } = useI18n();
 
   return (
-    <div className="relative w-full max-w-xl">
+    <div className="relative w-full min-w-0 max-w-xl">
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-fg-muted" strokeWidth={2} />
       <input
         ref={inputRef}

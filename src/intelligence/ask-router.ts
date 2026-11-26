@@ -52,6 +52,8 @@ const ASK_ALIASES: { re: RegExp; node: NodeKey }[] = [
   { re: /\bgas natural\b/, node: "commodity:natural_gas" },
   { re: /\buranio\b/, node: "commodity:uranium" },
   { re: /\blitio\b/, node: "commodity:lithium" },
+  { re: /\bwti\b/, node: "commodity:wti" },
+  { re: /\bbrent\b/, node: "commodity:brent" },
   { re: /\b(tipos de interes|tasas de interes|interest rates)\b/, node: "factor:interest_rates" },
   { re: /\b(aranceles|tariffs?)\b/, node: "factor:trade_barriers" },
   { re: /\binflacion\b/, node: "factor:inflation" },
@@ -146,6 +148,6 @@ export function parseQuestion(question: string, g: Gazetteer, universe: Universe
   else if (companies.length || nodes.length) intent = asksWhy && direction ? "why_move" : "entity_news";
   else if (concept) intent = "learn";
 
-  if (intent === "why_move" && companies.length === 0 && nodes.length) notes.push("Group move: explained with its synthetic index and related events.");
+  if (intent === "why_move" && companies.length === 0 && nodes.length && !nodes.some((n) => n.startsWith("commodity:"))) notes.push("Group move: explained with its synthetic index and related events.");
   return { question: q, intent, range, companies, nodes, concept, direction, notes };
 }

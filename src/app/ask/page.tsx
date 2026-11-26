@@ -64,7 +64,7 @@ function Block({ block, locale }: { block: AskBlock; locale: Locale }) {
       );
     case "table":
       return (
-        <Panel title={block.title} actions={<Badge variant="positive">{messages.common.realData}</Badge>}>
+        <Panel title={block.title} actions={<Badge variant={block.provenanceKind === "INFERENCE" ? "inferred" : "positive"}>{block.provenanceKind === "INFERENCE" ? messages.common.inferred : messages.common.realData}</Badge>}>
           <div className="max-h-[32rem] overflow-auto scroll-thin">
             <Table caption={block.title}>
               <THead>

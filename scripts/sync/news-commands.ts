@@ -20,14 +20,19 @@ import { OFFICIAL_FEEDS } from "@/providers/news/official-feeds";
 import { loadNewsContext, pruneNews, runNewsJob } from "@/sync/news-job";
 import { SupabaseNewsStore } from "@/sync/news-store";
 import { argValue, type CommandDeps } from "./shared";
+import { repairNewsClusters } from "./recluster-news";
 
-export const NEWS_COMMANDS = ["news", "news-report", "news-rebuild", "news-prune"] as const;
+export const NEWS_COMMANDS = ["news", "news-report", "news-rebuild", "news-recluster", "news-prune"] as const;
 
 const DEFAULT_UA = "MarketRadar personal research (non-commercial)";
 
 export async function runNewsCommand(command: string, args: readonly string[], deps: CommandDeps): Promise<void> {
   const { db, log, env } = deps;
   const now = new Date();
+  if (command === "news-recluster") {
+    await repairNewsClusters(args, deps);
+    return;
+  }
   if (command === "news") {
     const t0 = Date.now();
     const ctx = await loadNewsContext(db);
@@ -117,7 +122,7 @@ export async function runNewsCommand(command: string, args: readonly string[], d
       }
       log(`reprocessed ${updated} articles · ${dropped} no longer relevant (deleted)`);
     }
-    const events = await db.from("news_events").select("id, event_type, secondary_types, first_seen_at, last_seen_at, article_count, seed").gte("last_seen_at", since).limit(10_000);
+    const events = await db.from("news_events").select("id, event_type, secondary_types, first_seen_at, last_seen_at, article_count, seed, rule_version").gte("last_seen_at", since).limit(10_000);
     if (events.error) throw new Error(events.error.message);
     const ids = (events.data ?? []).map((e) => e.id);
     const articles = await store.loadEventArticles(ids);
@@ -132,7 +137,7 @@ export async function runNewsCommand(command: string, args: readonly string[], d
       }
       const assembled = assembleEvent(list, { graph: ctx.graph, now, companyWeight: ctx.companyWeight });
       const seed = deserializeSeed({ id: e.id, type: e.event_type as EventType, secondaryTypes: e.secondary_types as EventType[], firstSeenAt: e.first_seen_at, lastSeenAt: e.last_seen_at, articleCount: e.article_count }, e.seed as unknown as SerializedSeed);
-      await store.saveEvent(e.id, assembled, serializeSeed(seed));
+      await store.saveEvent(e.id, assembled, serializeSeed(seed), false, e.rule_version);
       await store.replaceEventLinks(e.id, assembled.links);
       await store.replaceEventImpacts(e.id, assembled.impacts);
       rebuilt++;

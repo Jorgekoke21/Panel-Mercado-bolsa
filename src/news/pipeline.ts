@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { EntityLink, ImpactHypothesis, ProcessedArticle, RawArticle, SourceTier } from "@/domain/news";
 import type { RelationGraph } from "@/knowledge/graph";
 import { type AssembledEvent, assembleEvent, type EventArticle } from "./assemble";
-import { clusterArticles, type EventSeed, type SerializedSeed, serializeSeed } from "./cluster";
+import { clusterArticles, NEWS_CLUSTER_WINDOW_MS, type EventSeed, type SerializedSeed, serializeSeed } from "./cluster";
 import type { Gazetteer } from "./entities";
 import { processArticle } from "./process";
 
@@ -75,7 +75,6 @@ export interface PipelineContext {
   newId?: () => string;
 }
 
-const ACTIVE_WINDOW_MS = 72 * 3_600_000;
 const SYNDICATION_WINDOW_MS = 48 * 3_600_000;
 
 function emptyMetrics(): PipelineMetrics {
@@ -145,7 +144,7 @@ export async function runNewsPipeline(batches: readonly SourceBatch[], ctx: Pipe
     const [first, ...rest] = list;
     if (!first) continue;
     metrics.syndicated += rest.length;
-    candidates.push({ article: first, syndication: rest.map((r) => r.publisherKey) });
+    candidates.push({ article: first, syndication: [...new Set(rest.map((r) => r.publisherKey))].filter((key) => key !== first.publisherKey).slice(0, 10) });
   }
 
   // 4) Relevancia.
@@ -162,7 +161,7 @@ export async function runNewsPipeline(batches: readonly SourceBatch[], ctx: Pipe
   }
 
   // 5) Clustering contra los eventos activos.
-  const seeds = await ctx.store.loadActiveSeeds(new Date(ctx.now.getTime() - ACTIVE_WINDOW_MS));
+  const seeds = await ctx.store.loadActiveSeeds(new Date(ctx.now.getTime() - NEWS_CLUSTER_WINDOW_MS));
   const clusters = clusterArticles(
     relevant.map((r) => r.article),
     seeds,

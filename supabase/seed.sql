@@ -1,6 +1,6 @@
 -- ============================================================================
 -- GENERATED FILE — do not edit by hand. Regenerate with `npm run seed:build`.
--- S&P 500 constituents: Wikipedia — List of S&P 500 companies @ revision 1376729338 (2026-09-25T22:49:33Z)
+-- S&P 500 constituents: Wikipedia — List of S&P 500 companies @ revision 1384572480 (2026-11-08T23:01:02Z)
 -- GICS structure: Wikipedia — Global Industry Classification Standard @ revision 1373583957 (2026-09-06T19:31:56Z)
 -- Reference data: data/seed/reference/*.csv
 -- ============================================================================
@@ -9,7 +9,7 @@ begin;
 
 -- datasets (3 rows)
 insert into public.datasets (id, key, name, source, source_url, license, is_secondary_source, source_revision, source_revision_at, sha256, retrieved_at, effective_date, notes) values
-  ('6ab91d57-3f28-5203-9653-b98826b5aa20', 'wikipedia-sp500-constituents', 'S&P 500 constituents', 'Wikipedia — List of S&P 500 companies', 'https://en.wikipedia.org/w/index.php?oldid=1376729338', 'CC BY-SA 4.0', true, '1376729338', '2026-09-25T22:49:33Z', '0f26e2860afab41cef5f4f7ef186fc9e07d402efe0bc5f0a8e206fbcc798b6f0', '2026-09-28T22:42:17.195Z', null, 'Composition as documented on Wikipedia at the pinned revision. Not an official S&P Dow Jones Indices file; there is no official effective date. Point-in-time membership before this snapshot is NOT represented.'),
+  ('6ab91d57-3f28-5203-9653-b98826b5aa20', 'wikipedia-sp500-constituents', 'S&P 500 constituents', 'Wikipedia — List of S&P 500 companies', 'https://en.wikipedia.org/w/index.php?oldid=1384572480', 'CC BY-SA 4.0', true, '1384572480', '2026-11-08T23:01:02Z', 'c2d80d1e5c354011fd7be4e3ecfddf8551f486270e165de980e053fffcfb56dd', '2026-11-26T18:42:30.489Z', null, 'Composition as documented on Wikipedia at the pinned revision. Not an official S&P Dow Jones Indices file; there is no official effective date. Point-in-time membership before this snapshot is NOT represented.'),
   ('b6bfa29d-bf24-577a-8471-f55434a7a5bc', 'wikipedia-gics-structure', 'GICS structure (sector / industry group / industry / sub-industry)', 'Wikipedia — Global Industry Classification Standard', 'https://en.wikipedia.org/w/index.php?oldid=1373583957', 'CC BY-SA 4.0', true, '1373583957', '2026-09-06T19:31:56Z', 'd7171fae4dc5de8da33b14f64a6db1ecb908fc2d5cc37da0fce6e5a112b22f1e', '2026-09-28T22:42:17.652Z', null, 'Secondary source used because MSCI blocks automated downloads of the official structure file. Validated against the S&P 500 sub-industries at build time. Replace with the official MSCI file when available.'),
   ('73dbf1eb-2ab4-5987-93f8-2b7b4256f84b', 'marketradar-reference', 'MarketRadar reference data', 'MarketRadar (hand-maintained CSV files in data/seed/reference)', null, null, false, null, null, null, null, null, 'Countries (ISO 3166), exchanges (ISO 10383 MIC), index catalogue and explicitly defined example themes.');
 
@@ -580,14 +580,14 @@ insert into public.companies (id, name, slug, cik, sub_industry_id, hq_city, hq_
   ('b5176122-fe9d-5f0b-a733-211116985ea7', 'Erie Indemnity', 'erie-indemnity', '0000922621', '0a885b3c-3644-53e2-a5a5-926483507877', 'Erie', 'Pennsylvania', 'US', 1925, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('646e78e6-d0ae-5524-8343-1470f8834bf2', 'DaVita', 'davita', '0000927066', 'ca7a0c11-1f62-56d1-93bf-540f3eb89c0c', 'Denver', 'Colorado', 'US', 1979, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('a66e982e-14f2-5c53-805f-6e76c441decb', 'Capital One', 'capital-one', '0000927628', 'e45351ae-63c9-539a-a3c8-b3f06e8e9771', 'Tysons Corner', 'Virginia', 'US', 1994, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('de912f38-aa81-588d-ab56-6b5e91e7405a', 'McKesson Corporation', 'mckesson-corporation', '0000927653', '27482f59-94c1-5273-bab0-03c7f8ef609c', 'Irving', 'Texas', 'US', 1833, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('de912f38-aa81-588d-ab56-6b5e91e7405a', 'McKesson', 'mckesson', '0000927653', '27482f59-94c1-5273-bab0-03c7f8ef609c', 'Irving', 'Texas', 'US', 1833, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('0687e925-9017-5000-b3d5-f8c2bb0a9e45', 'Dollar Tree', 'dollar-tree', '0000935703', 'b9bbfaf7-515f-5a06-acfc-f920d1841109', 'Chesapeake', 'Virginia', 'US', 1986, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('58487136-0c02-56c9-9f94-a054c540184e', 'DTE Energy', 'dte-energy', '0000936340', 'cb8f11f2-4901-5d06-a996-41a62b23ec0a', 'Detroit', 'Michigan', 'US', 1995, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('2303615a-0da7-5a92-b44b-54d4fe5ae9f1', 'Ciena', 'ciena', '0000936395', '7e6ef56a-f26e-5657-88c2-82a7ae37a7c5', 'Hanover', 'Maryland', 'US', 1992, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('bbfaf3ad-9962-5de4-836d-d31b5c5f2e16', 'Lockheed Martin', 'lockheed-martin', '0000936468', 'c4c86c00-16c2-5277-af8b-9b6302968eb6', 'Bethesda', 'Maryland', 'US', 1995, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('dec02fcf-19d7-5615-bdcf-e146195e0108', 'Darden Restaurants', 'darden-restaurants', '0000940944', '02c148c1-1adb-5aed-a59b-a6199f4d64b6', 'Orlando', 'Florida', 'US', 1938, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('788bcb91-3935-5f98-b4e7-5b06a0831b9b', 'Wabtec', 'wabtec', '0000943452', 'a5fc30bb-3835-5d53-bd95-f4a35ff00ae7', 'Pittsburgh', 'Pennsylvania', 'US', 1999, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('2f202030-2b7b-5290-afcb-6618f17abd0b', 'ResMed|', 'resmed', '0000943819', '34238c4a-b0e6-5447-bb84-59868250e03e', 'San Diego', 'California', 'US', 1989, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('2f202030-2b7b-5290-afcb-6618f17abd0b', 'ResMed', 'resmed', '0000943819', '34238c4a-b0e6-5447-bb84-59868250e03e', 'San Diego', 'California', 'US', 1989, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('56f09ead-ff8a-5798-b59e-bbf8ac2ab7dc', 'Take-Two Interactive', 'take-two-interactive', '0000946581', '2d377ffe-c4d5-5325-8b1a-fc3d94bc55e1', 'New York City', 'New York', 'US', 1993, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('db879d6b-a4ce-5282-b97d-66f60bb62363', 'Arch Capital Group', 'arch-capital-group', '0000947484', '1d203e1f-daa8-50d1-8056-ce05b11e4d8f', 'Hamilton', null, 'BM', 1995, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('07e7a068-8527-5f45-a4a1-9f7fb62bdf80', 'Henry Schein', 'henry-schein', '0001000228', '27482f59-94c1-5273-bab0-03c7f8ef609c', 'Melville', 'New York', 'US', 1932, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -734,8 +734,8 @@ insert into public.companies (id, name, slug, cik, sub_industry_id, hq_city, hq_
   ('522af968-e7c7-5d4f-bc70-16756faf0d9d', 'NXP Semiconductors', 'nxp-semiconductors', '0001413447', 'e3b14e73-d38d-5ccf-a6ae-f616bb04ee2e', 'Eindhoven', null, 'NL', 1953, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d0069d93-1158-5114-a03b-5ffc8c57dcf7', 'EchoStar', 'echostar', '0001415404', '16136d37-4b31-582c-be38-b7c9150d4f39', 'Englewood', 'Colorado', 'US', 2008, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('6da2f94c-8157-59bd-87e8-f3dc2c8fc1e8', 'Keurig Dr Pepper', 'keurig-dr-pepper', '0001418135', '6e6b967d-f55a-5733-9679-3d49545d4ffe', 'Burlington', 'Massachusetts', 'US', 1981, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('2097aa5b-1269-5de3-b67c-140058c9be88', 'Warner Bros. Discovery', 'warner-bros-discovery', '0001437107', 'bf1d3429-2491-5e56-9236-0d18cda18c90', 'New York City', 'New York', 'US', 2022, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('da71986b-5976-5aa8-b182-a46052ebe47e', 'Verisk Analytics', 'verisk-analytics', '0001442145', '9dde12e6-a106-598b-83bc-6ecd7ebce191', 'Jersey City', 'New Jersey', 'US', 1971, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('73d9d7c1-3b99-5d33-8099-9ecb13176257', 'Twilio', 'twilio', '0001447669', '6a232d76-23b4-59ae-bd54-8f0a4364f7da', 'San Francisco', 'California', 'US', 2008, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('e6695d49-b529-512d-9d77-3c2dced767f4', 'Trane Technologies', 'trane-technologies', '0001466258', '1d54ba80-c1d3-59dc-a8c8-78702fd89d2c', 'Dublin', null, 'IE', 1871, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('9f6df47e-0f15-5523-aa8c-a56b43c063eb', 'Accenture', 'accenture', '0001467373', '2d29f6fa-0948-55a4-9692-2e406fc5b8f5', 'Dublin', null, 'IE', 1989, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('fdd29ab3-138a-519b-9433-eee762cffd87', 'General Motors', 'general-motors', '0001467858', 'fa10b16e-b8ea-5ecf-ad39-316f7a922e01', 'Detroit', 'Michigan', 'US', 1908, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -775,6 +775,7 @@ insert into public.companies (id, name, slug, cik, sub_industry_id, hq_city, hq_
   ('03799ac2-7f54-5fff-b476-b9e9550bd1c5', 'Hewlett Packard Enterprise', 'hewlett-packard-enterprise', '0001645590', 'dd551d24-67b0-5d0d-9ee5-823790b3ee71', 'Houston', 'Texas', 'US', 2015, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('7bc5d253-9f8e-5fca-82e9-347daae78506', 'Alphabet Inc.', 'alphabet-inc', '0001652044', 'd53916f9-d102-5630-929b-74b95ae5f5cf', 'Mountain View', 'California', 'US', 1998, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('02d456ce-6895-55d1-9706-c8d309836d59', 'Fortive', 'fortive', '0001659166', 'a6409d31-cf8c-5ef4-80b4-f8816af7330b', 'Everett', 'Washington', 'US', 2016, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('33e5107b-8180-5d0d-9eea-a176a66429e5', 'Okta, Inc.', 'okta-inc', '0001660134', 'c90ea011-7b19-57cd-a813-33e2c759ea55', 'San Francisco', 'California', 'US', 2009, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('be00c3ad-8cea-5236-98fb-5b56e153ed62', 'Bloom Energy', 'bloom-energy', '0001664703', '47e6fff7-eb1a-51ad-be7a-f75cb479dbda', 'San Jose', 'California', 'US', 2001, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('5752fdf0-0a6f-5d9e-9d16-08ef6c5a2757', 'DuPont', 'dupont', '0001666700', '1fc05494-57bb-5e24-8559-86aa43597fc5', 'Wilmington', 'Delaware', 'US', 2017, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d6f4c3ba-22c1-5cc3-8234-32caa0d6a773', 'Vertiv', 'vertiv', '0001674101', '47e6fff7-eb1a-51ad-be7a-f75cb479dbda', 'Westerville', 'Ohio', 'US', 2016, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -796,7 +797,6 @@ insert into public.companies (id, name, slug, cik, sub_industry_id, hq_city, hq_
   ('2c21d603-baa6-54fb-ac91-a277095b6e7f', 'AppLovin', 'applovin', '0001751008', '700c4345-b1ac-5491-8c4d-dcfb4ddd9ced', 'Palo Alto', 'California', 'US', 2012, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d1774827-bbef-57f4-b494-d2ba141f02f7', 'Dow Inc.', 'dow-inc', '0001751788', 'cb0211d0-3afe-5644-8c40-6211c4f434b0', 'Midland', 'Michigan', 'US', 2019, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('51f2c00f-acf6-54e3-9adf-d4f65abbc8ee', 'Fox Corporation', 'fox-corporation', '0001754301', 'bf1d3429-2491-5e56-9236-0d18cda18c90', 'New York City', 'New York', 'US', 2019, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('355df110-eb03-5dfb-bc3c-c2bd6bcff848', 'Corteva', 'corteva', '0001755672', 'f1d41b96-c1e6-56cb-8356-c9aca16b57f2', 'Indianapolis', 'Indiana', 'US', 2019, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('f06f7e1e-7720-5732-887f-911033591d29', 'Steris', 'steris', '0001757898', '34238c4a-b0e6-5447-bb84-59868250e03e', 'Dublin', null, 'IE', 1985, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('75037064-d579-5dc6-ada2-27cf4e4958f3', 'Otis Worldwide', 'otis-worldwide', '0001781335', 'a6409d31-cf8c-5ef4-80b4-f8816af7330b', 'Farmington', 'Connecticut', 'US', 2020, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('45431801-991a-5a96-8341-43c767347348', 'Carrier Global', 'carrier-global', '0001783180', '1d54ba80-c1d3-59dc-a8c8-78702fd89d2c', 'Palm Beach Gardens', 'Florida', 'US', 2020, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -809,7 +809,6 @@ insert into public.companies (id, name, slug, cik, sub_industry_id, hq_city, hq_
   ('22cc816e-a65e-5464-b41a-38d07296a0b0', 'Apollo Global Management', 'apollo-global-management', '0001858681', 'a6ac07c3-e679-51ad-aac9-22b3500fb202', 'New York City', 'New York', 'US', 1990, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('cbf491b3-48a4-59a6-b03c-8a8ec23c79d3', 'Constellation Energy', 'constellation-energy', '0001868275', '652574bc-33e6-520f-a46f-1bc96778b135', 'Baltimore', 'Maryland', 'US', 1999, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('6e569dce-3635-524b-8cb5-1e3a5e596338', 'GE HealthCare', 'ge-healthcare', '0001932393', '34238c4a-b0e6-5447-bb84-59868250e03e', 'Chicago', 'Illinois', 'US', 1994, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('15ee50c4-6a96-5bab-a69d-2184e9dd0ea9', 'Kenvue', 'kenvue', '0001944048', '5d4cf720-4388-5884-9fac-a638198b0c20', 'Skillman', 'New Jersey', 'US', 2022, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('9e3f59eb-bdda-547a-8484-be5b911598eb', 'Solventum', 'solventum', '0001964738', '5dcb3150-94ab-541d-af23-d6a5b118efae', 'Saint Paul', 'Minnesota', 'US', 2023, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('eeafac5e-908a-5614-9516-d5492f907aa5', 'Veralto', 'veralto', '0001967680', '7f1c5c41-5a72-5bd1-893c-83c3c68f5640', 'Waltham', 'Massachusetts', 'US', 2023, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('616ff70b-43a5-59d9-b5bb-161986cc01ae', 'TKO Group Holdings', 'tko-group-holdings', '0001973266', '011758d3-4a10-52c9-8368-269c09d2ac63', 'New York City', 'New York', 'US', 2023, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -819,11 +818,12 @@ insert into public.companies (id, name, slug, cik, sub_industry_id, hq_city, hq_
   ('1f1e0f76-e3c2-52ea-b114-d87e55b48c96', 'Ferguson Enterprises', 'ferguson-enterprises', '0002011641', '609c5488-bbbb-589d-8364-44206a1e52b3', 'Newport News', 'Virginia', 'US', 1953, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('c87eca06-17d4-5bf2-bb02-f20ad50bcb90', 'BlackRock', 'blackrock', '0002012383', 'a6ac07c3-e679-51ad-aac9-22b3500fb202', 'New York City', 'New York', 'US', 1988, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('a1ed317a-bfa7-500f-8b38-6150a7cdae95', 'Sandisk', 'sandisk', '0002023554', 'dd551d24-67b0-5d0d-9ee5-823790b3ee71', 'Milpitas', 'California', 'US', 1988, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('b7306577-ecfb-5609-a312-35d8bf42bbab', 'Paramount Skydance Corporation', 'paramount-skydance-corporation', '0002041610', '011758d3-4a10-52c9-8368-269c09d2ac63', 'Los Angeles', 'California', 'US', 2025, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('b7306577-ecfb-5609-a312-35d8bf42bbab', 'Skydance', 'skydance', '0002041610', '011758d3-4a10-52c9-8368-269c09d2ac63', 'New York City', 'New York', 'US', 2025, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('575b8f71-d88f-5fe9-ba6a-800bc3b6790d', 'Qnity Electronics', 'qnity-electronics', '0002058873', '0b5148cc-ae6a-5853-9161-9a0b33032297', 'Wilmington', 'Delaware', 'US', 2025, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('57fe9afd-fc9b-548a-91d2-38214d6147bb', 'FedEx Freight', 'fedex-freight', '0002082247', '4818271e-a1eb-5016-b9d3-82201941aed7', 'Memphis', 'Tennessee', 'US', 1982, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('5f56b712-f05f-50b9-a29a-a5942e8d0202', 'Honeywell Aerospace', 'honeywell-aerospace', '0002089271', 'c4c86c00-16c2-5277-af8b-9b6302968eb6', 'Phoenix', 'Arizona', 'US', 1914, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('ac24a0a2-25d9-5932-867f-a1549c392d00', 'ExxonMobil', 'exxonmobil', '0002115436', '47b40615-d507-56c4-bea3-c7bc5fe13dad', 'Irving', 'Texas', 'US', 1999, '6ab91d57-3f28-5203-9653-b98826b5aa20');
+  ('ac24a0a2-25d9-5932-867f-a1549c392d00', 'ExxonMobil', 'exxonmobil', '0002115436', '47b40615-d507-56c4-bea3-c7bc5fe13dad', 'Irving', 'Texas', 'US', 1999, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('bcb0bcbe-9346-576e-8cbe-0e915000d457', 'Vylor', 'vylor', '0002128626', '0f81d203-edc2-5554-aef6-9af8fcd2c1e3', 'Johnston', 'Iowa', 'US', 2026, '6ab91d57-3f28-5203-9653-b98826b5aa20');
 
 -- securities (503 rows)
 insert into public.securities (id, company_id, exchange_id, ticker, name, currency, share_class, security_type, is_primary, dataset_id) values
@@ -993,7 +993,7 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('71e00c18-c8b9-5af2-8c5b-ff56fbccb1de', '4f5ce872-0570-5b13-a7d2-6cdeefed7d6e', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'T', 'AT&T', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('074b7714-ed24-5a92-bf90-a9ff906bed68', '5e8ec717-e342-5c26-804a-83394a869312', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'VTR', 'Ventas', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('c60eb0d5-b7a0-5705-8f5f-b94809f927c6', 'bed10cb1-6967-5106-ae9e-a446ccd07c97', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'ROST', 'Ross Stores', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('54b7b0f6-3f9c-5282-9e89-aa1c8ede13a4', '750e524e-f1ac-50e5-9899-ae07069a3d5d', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'EXPD', 'Expeditors International', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('a4f83317-c2da-5793-8998-7b464ff8b96f', '750e524e-f1ac-50e5-9899-ae07069a3d5d', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'EXPD', 'Expeditors International', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('ec4d880d-ade9-5cda-b1b9-8943dc4525d0', '1e11a480-37bc-58dd-9421-11620277d017', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'IT', 'Gartner', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('64b993e9-e4d0-5c78-9e23-417fc8a25e7f', '8735c5b1-6055-5d7d-a925-0d3153d4a98a', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'NEE', 'NextEra Energy', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d9215eca-6d47-5056-9090-2e87196f99eb', '173841a5-5d85-5853-951b-1403fe957d2d', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'CFG', 'Citizens Financial Group', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1087,14 +1087,14 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('2be5825e-bba9-5a6b-965e-68c7415dbb36', 'b5176122-fe9d-5f0b-a733-211116985ea7', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'ERIE', 'Erie Indemnity', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('8fa3a70b-e2e7-5053-9e43-2f2286d46934', '646e78e6-d0ae-5524-8343-1470f8834bf2', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DVA', 'DaVita', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('5026aa8f-7364-5c31-8e35-6d3e152e9720', 'a66e982e-14f2-5c53-805f-6e76c441decb', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'COF', 'Capital One', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('2ad97060-bc56-5439-ad51-93b29541bcd4', 'de912f38-aa81-588d-ab56-6b5e91e7405a', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'MCK', 'McKesson Corporation', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('2ad97060-bc56-5439-ad51-93b29541bcd4', 'de912f38-aa81-588d-ab56-6b5e91e7405a', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'MCK', 'McKesson', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('f29ec1f3-c2d9-569e-9ea1-53ea22117271', '0687e925-9017-5000-b3d5-f8c2bb0a9e45', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'DLTR', 'Dollar Tree', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('460ac516-df12-53e8-b847-afa8ed56c38b', '58487136-0c02-56c9-9f94-a054c540184e', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DTE', 'DTE Energy', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d1ba4fc7-f614-5357-b658-8681311231e1', '2303615a-0da7-5a92-b44b-54d4fe5ae9f1', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'CIEN', 'Ciena', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('a206418a-8c4b-50c6-8b85-780cc4c38566', 'bbfaf3ad-9962-5de4-836d-d31b5c5f2e16', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'LMT', 'Lockheed Martin', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('834c6380-009f-5b96-b744-a037a7837449', 'dec02fcf-19d7-5615-bdcf-e146195e0108', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DRI', 'Darden Restaurants', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('b78b09b1-b3c8-58ca-80f7-213cd539b8a1', '788bcb91-3935-5f98-b4e7-5b06a0831b9b', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'WAB', 'Wabtec', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('90f0f61b-5fcf-54a0-b9b1-14bd5eeb24ef', '2f202030-2b7b-5290-afcb-6618f17abd0b', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'RMD', 'ResMed|', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('90f0f61b-5fcf-54a0-b9b1-14bd5eeb24ef', '2f202030-2b7b-5290-afcb-6618f17abd0b', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'RMD', 'ResMed', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('fb26357d-7547-514b-92de-03efe59e59eb', '56f09ead-ff8a-5798-b59e-bbf8ac2ab7dc', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'TTWO', 'Take-Two Interactive', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('bc92ea5e-520e-56e2-912c-b41a915bafa0', 'db879d6b-a4ce-5282-b97d-66f60bb62363', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'ACGL', 'Arch Capital Group', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('9e3857cc-b9a5-5112-8505-5cbe675b5e0f', '07e7a068-8527-5f45-a4a1-9f7fb62bdf80', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'HSIC', 'Henry Schein', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1201,7 +1201,7 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('ea491b54-6be2-565c-9760-e73cd714b6cc', 'f2301269-4bab-5b50-950d-0b4a9cba7628', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'RF', 'Regions Financial Corporation', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('fcd615a4-ab1c-5f64-a5f0-17f3e1029f30', '9e71a19f-da90-5924-86a9-b430d9a83fb8', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'TMUS', 'T-Mobile US', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('69df71bb-70e8-54e3-894d-500c52dc81b3', '32bd185b-e662-5114-84a2-01ea47ed6ee1', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'MOS', 'Mosaic Company (The)', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('cff83070-dc34-581f-a96c-e145e494ae44', '726e4d76-8c1b-5d07-ad48-2c1f3b209710', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DPZ', 'Domino''s', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('6f837997-e60b-5cea-8bca-e37d1cc9e69e', '726e4d76-8c1b-5d07-ad48-2c1f3b209710', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'DPZ', 'Domino''s', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('95613fd6-1df8-5099-9c4e-fc3123589c0c', '339c6ff0-d50f-5d19-a6ea-c6e756041742', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'EXR', 'Extra Space Storage', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('be775868-9ca7-570b-84d1-eb96e5a1bc29', '9ae8cfa5-7c7e-562b-a708-39c724969a23', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DLR', 'Digital Realty', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('ed446a4e-a13b-55d9-97a3-dec39f277b1a', '686181c6-d08c-58cb-8154-d00e59076391', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'LVS', 'Las Vegas Sands', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1241,8 +1241,8 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('2f771742-0f13-512f-819f-c6c06c65c2c2', '522af968-e7c7-5d4f-bc70-16756faf0d9d', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'NXPI', 'NXP Semiconductors', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('ff35d51f-a458-5246-baba-b2ee0d58ff81', 'd0069d93-1158-5114-a03b-5ffc8c57dcf7', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'ECHO', 'EchoStar', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('321b6615-2379-52f7-bdfd-8a97e5dcd2c7', '6da2f94c-8157-59bd-87e8-f3dc2c8fc1e8', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'KDP', 'Keurig Dr Pepper', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('e536a6a0-9d5b-5f76-a86c-cd83f636202f', '2097aa5b-1269-5de3-b67c-140058c9be88', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'WBD', 'Warner Bros. Discovery', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('696987ba-ef6f-58e9-941e-57a4fa1b7769', 'da71986b-5976-5aa8-b182-a46052ebe47e', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'VRSK', 'Verisk Analytics', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('b5655b86-6a9a-5e77-a654-451f93959674', '73d9d7c1-3b99-5d33-8099-9ecb13176257', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'TWLO', 'Twilio', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d3e7f764-d9f7-5dac-a0ac-e5c5eb3b55f8', 'e6695d49-b529-512d-9d77-3c2dced767f4', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'TT', 'Trane Technologies', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d387c99b-2bc3-5227-816c-dac696fb0e6c', '9f6df47e-0f15-5523-aa8c-a56b43c063eb', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'ACN', 'Accenture', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('44ceb569-360d-59fd-aef4-1138d1e9847f', 'fdd29ab3-138a-519b-9433-eee762cffd87', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'GM', 'General Motors', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1284,6 +1284,7 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('07889f32-5949-516c-a997-1317a4a3d11f', '7bc5d253-9f8e-5fca-82e9-347daae78506', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'GOOGL', 'Alphabet Inc. (Class A)', 'USD', 'A', 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('7cd4f9df-9b92-5f5f-961f-bf3b6e56df32', '7bc5d253-9f8e-5fca-82e9-347daae78506', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'GOOG', 'Alphabet Inc. (Class C)', 'USD', 'C', 'common_stock', false, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('c5d61586-ab82-51df-a76c-f99c12727321', '02d456ce-6895-55d1-9706-c8d309836d59', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'FTV', 'Fortive', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('e5988319-d69a-5cb9-a56b-7100b9a5def9', '33e5107b-8180-5d0d-9eea-a176a66429e5', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'OKTA', 'Okta, Inc.', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('af5bf0a6-879d-5d01-b88c-cf068eb8ffef', 'be00c3ad-8cea-5236-98fb-5b56e153ed62', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'BE', 'Bloom Energy', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('39177610-3ae1-5395-bd2a-1e1c83269973', '5752fdf0-0a6f-5d9e-9d16-08ef6c5a2757', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DD', 'DuPont', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('8aeed46a-814d-5b64-b920-595889533e98', 'd6f4c3ba-22c1-5cc3-8234-32caa0d6a773', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'VRT', 'Vertiv', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1296,7 +1297,7 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('05c875f7-0829-5726-9d13-5e6d28ba6557', 'fe8b8e1d-528f-5100-b0ef-1f9b691908b5', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'BKR', 'Baker Hughes', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('5edc89b4-8995-57fe-b8b2-6f58cb75a9ac', 'd08a5a85-3c7f-5305-b9ca-c15d48b1b555', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'VICI', 'Vici Properties', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('0527e0a1-ec9a-5e2d-84fa-62722d7541d1', '09de1d94-a7f1-599a-ab83-887878ec64da', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'LIN', 'Linde plc', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('df510a7e-98a5-5026-bc97-57e18bf4b698', '568a71a6-4835-5296-a225-71334d9d4e4b', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'EVRG', 'Evergy', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('2fb00cbf-90e1-5a6a-9c56-7d7e65edf407', '568a71a6-4835-5296-a225-71334d9d4e4b', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'EVRG', 'Evergy', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('8b65b681-d835-5763-a500-b950b93215ca', 'fbbe8595-ae86-56b1-a796-ad65230028b9', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'RDDT', 'Reddit', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('0df47c5a-5d8a-561b-a2b4-23bf13fde8ec', '1558fbc7-5384-54be-b18f-a418d1fb35c8', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'AVGO', 'Broadcom', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('573a74ad-7b72-5124-9290-bb6ded8ce1ed', '24bc0adf-c7bf-578d-852e-020559f22d66', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'CI', 'Cigna', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1306,7 +1307,6 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('bb023ad0-00c0-52d5-a843-853fc887f3d8', 'd1774827-bbef-57f4-b494-d2ba141f02f7', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'DOW', 'Dow Inc.', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('24b1c717-ee09-5371-a03f-21d11c814b1c', '51f2c00f-acf6-54e3-9adf-d4f65abbc8ee', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'FOXA', 'Fox Corporation (Class A)', 'USD', 'A', 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('0836e1e5-5eb8-5e6d-94f5-b10a71c59bd5', '51f2c00f-acf6-54e3-9adf-d4f65abbc8ee', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'FOX', 'Fox Corporation (Class B)', 'USD', 'B', 'common_stock', false, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('7e090efc-e236-5d54-8b20-b5e347841586', '355df110-eb03-5dfb-bc3c-c2bd6bcff848', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'CTVA', 'Corteva', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('517e6e0c-cb13-582e-a1b3-ece173597f2e', 'f06f7e1e-7720-5732-887f-911033591d29', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'STE', 'Steris', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('5371f826-affc-5b8f-bf63-41e7c1f928f0', '75037064-d579-5dc6-ada2-27cf4e4958f3', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'OTIS', 'Otis Worldwide', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('a7d0d273-980e-58e8-99c6-bec756e5828b', '45431801-991a-5a96-8341-43c767347348', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'CARR', 'Carrier Global', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1319,7 +1319,6 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('9130332f-57a7-5cf0-8ce1-a58af2f8bf12', '22cc816e-a65e-5464-b41a-38d07296a0b0', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'APO', 'Apollo Global Management', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('6e75473e-bc3a-5dfe-985f-e072ad7fe07e', 'cbf491b3-48a4-59a6-b03c-8a8ec23c79d3', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'CEG', 'Constellation Energy', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('901152b0-b4b7-5767-86dd-a5c90ae88060', '6e569dce-3635-524b-8cb5-1e3a5e596338', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'GEHC', 'GE HealthCare', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('012e4817-b984-5626-9228-c277120db593', '15ee50c4-6a96-5bab-a69d-2184e9dd0ea9', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'KVUE', 'Kenvue', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('c3864e82-ea19-5f21-bdd6-3f50ddfa32c8', '9e3f59eb-bdda-547a-8484-be5b911598eb', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'SOLV', 'Solventum', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('ca2bdc89-cecd-5ecc-b86d-125b98de97af', 'eeafac5e-908a-5614-9516-d5492f907aa5', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'VLTO', 'Veralto', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('14059d4b-f132-5749-aa33-b30040a442fb', '616ff70b-43a5-59d9-b5bb-161986cc01ae', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'TKO', 'TKO Group Holdings', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1329,11 +1328,12 @@ insert into public.securities (id, company_id, exchange_id, ticker, name, curren
   ('e0774de6-66ce-51f6-9145-d6a502355938', '1f1e0f76-e3c2-52ea-b114-d87e55b48c96', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'FERG', 'Ferguson Enterprises', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('9b4b9c9e-586f-5287-9ba2-84a451b1cc8a', 'c87eca06-17d4-5bf2-bb02-f20ad50bcb90', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'BLK', 'BlackRock', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d6145156-9c73-5f27-9dec-4a34cd9c3af8', 'a1ed317a-bfa7-500f-8b38-6150a7cdae95', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'SNDK', 'Sandisk', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('ad872606-500c-51cb-8f62-492916d3dea6', 'b7306577-ecfb-5609-a312-35d8bf42bbab', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'PSKY', 'Paramount Skydance Corporation', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('4525892b-a531-57a8-8446-0fbe9b4b7291', 'b7306577-ecfb-5609-a312-35d8bf42bbab', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'SKYD', 'Skydance', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('fb9c3a7c-2390-5e87-907e-42602557138f', '575b8f71-d88f-5fe9-ba6a-800bc3b6790d', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'Q', 'Qnity Electronics', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('46ae5d41-163f-59ce-a975-1674ad706027', '57fe9afd-fc9b-548a-91d2-38214d6147bb', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'FDXF', 'FedEx Freight', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('1ef3fee8-678b-5b7e-b0de-9e578bf16b5d', '5f56b712-f05f-50b9-a29a-a5942e8d0202', 'cb5ca7e6-51f5-5bc0-ba67-dfc9b3ee9f79', 'HONA', 'Honeywell Aerospace', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('8da1a4df-5743-5edb-94e6-98ed11c82001', 'ac24a0a2-25d9-5932-867f-a1549c392d00', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'XOM', 'ExxonMobil', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20');
+  ('8da1a4df-5743-5edb-94e6-98ed11c82001', 'ac24a0a2-25d9-5932-867f-a1549c392d00', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'XOM', 'ExxonMobil', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('85acc971-8412-52b1-b616-2643fd6e8190', 'bcb0bcbe-9346-576e-8cbe-0e915000d457', 'e268b8e9-3285-5eba-b32d-330461e644b2', 'VYLR', 'Vylor', 'USD', null, 'common_stock', true, '6ab91d57-3f28-5203-9653-b98826b5aa20');
 
 -- indices (4 rows)
 insert into public.indices (id, code, slug, name, short_name, kind, methodology, provider, country_code, currency, constituents_tracked, dataset_id) values
@@ -1510,7 +1510,7 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('752ee9ea-405a-5c3b-9fc7-06c08b5ca135', 'b2b5ef57-653e-55b8-a912-02a86660100f', '71e00c18-c8b9-5af2-8c5b-ff56fbccb1de', '1983-11-30', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('381c8368-9508-5b79-9b8c-47d1e42ddf91', 'b2b5ef57-653e-55b8-a912-02a86660100f', '074b7714-ed24-5a92-bf90-a9ff906bed68', '2009-03-04', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('793a78f9-dc14-5e90-9873-2873e84b0c4e', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'c60eb0d5-b7a0-5705-8f5f-b94809f927c6', '2009-12-21', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('28063fd7-e194-5fbf-aaa1-91ac8504a332', 'b2b5ef57-653e-55b8-a912-02a86660100f', '54b7b0f6-3f9c-5282-9e89-aa1c8ede13a4', '2007-10-10', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('0d2b3613-bf60-52a3-9628-5b51ef4d653f', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'a4f83317-c2da-5793-8998-7b464ff8b96f', '2007-10-10', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('740ee82b-1e4e-55a8-b075-a2ce09425ef5', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'ec4d880d-ade9-5cda-b1b9-8943dc4525d0', '2017-04-05', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('36a8a6fd-20b2-5123-9456-e136e3a54b0e', 'b2b5ef57-653e-55b8-a912-02a86660100f', '64b993e9-e4d0-5c78-9e23-417fc8a25e7f', '1976-06-30', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('8420108f-e0b6-5a6e-b1c4-27a2afa1823c', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'd9215eca-6d47-5056-9090-2e87196f99eb', '2016-01-29', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1718,7 +1718,7 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('ced73669-daf1-5bc4-875e-fbc46ee15a01', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'ea491b54-6be2-565c-9760-e73cd714b6cc', '1998-08-28', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('4e175e81-fbf3-53e8-8210-230c442c27b9', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'fcd615a4-ab1c-5f64-a5f0-17f3e1029f30', '2019-07-15', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('dd3a812d-0920-5201-ab56-d9d24736b615', 'b2b5ef57-653e-55b8-a912-02a86660100f', '69df71bb-70e8-54e3-894d-500c52dc81b3', '2011-09-26', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('70e3ccf1-aec0-5673-b76a-c214c1caa63e', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'cff83070-dc34-581f-a96c-e145e494ae44', '2020-05-12', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('4256fabf-105e-5b2c-9aae-3cc82eb9786e', 'b2b5ef57-653e-55b8-a912-02a86660100f', '6f837997-e60b-5cea-8bca-e37d1cc9e69e', '2020-05-12', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('cdbf646f-bbe2-519c-a2eb-ad8f9f03ca5a', 'b2b5ef57-653e-55b8-a912-02a86660100f', '95613fd6-1df8-5099-9c4e-fc3123589c0c', '2016-01-19', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('51ed893c-1e27-59fa-b284-aeee6f0c8fc4', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'be775868-9ca7-570b-84d1-eb96e5a1bc29', '2016-05-18', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('b2b498ef-20fa-5c4a-a3f6-67d2a61745fd', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'ed446a4e-a13b-55d9-97a3-dec39f277b1a', '2019-10-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1758,8 +1758,8 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('e8424c0e-bf07-51ac-ab6c-53997a3a2bff', 'b2b5ef57-653e-55b8-a912-02a86660100f', '2f771742-0f13-512f-819f-c6c06c65c2c2', '2021-03-22', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('0c5108cd-d0be-58c9-88d6-4b56be74f47d', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'ff35d51f-a458-5246-baba-b2ee0d58ff81', '2026-03-23', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('693507de-fa55-5b59-b4dd-ab1b3ec09ad7', 'b2b5ef57-653e-55b8-a912-02a86660100f', '321b6615-2379-52f7-bdfd-8a97e5dcd2c7', '2022-06-21', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('f320618c-b2be-5500-9fe7-13fee35ba280', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'e536a6a0-9d5b-5f76-a86c-cd83f636202f', '2022-04-11', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('2393e0e0-5b8a-5aa8-a6e7-d3f0b074db69', 'b2b5ef57-653e-55b8-a912-02a86660100f', '696987ba-ef6f-58e9-941e-57a4fa1b7769', '2015-10-08', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('80628258-8e03-5264-9be4-53757cb72d14', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'b5655b86-6a9a-5e77-a654-451f93959674', '2026-10-06', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('219fa18c-08ae-58db-9489-78d90ff0a37a', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'd3e7f764-d9f7-5dac-a0ac-e5c5eb3b55f8', '2010-11-17', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('a6e766ef-012f-5bf6-b482-94e7abacf4fe', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'd387c99b-2bc3-5227-816c-dac696fb0e6c', '2011-07-06', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('73ec4ffb-fa62-54eb-a45b-54b05a0f2d82', 'b2b5ef57-653e-55b8-a912-02a86660100f', '44ceb569-360d-59fd-aef4-1138d1e9847f', '2013-06-06', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1801,6 +1801,7 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('2d34e69b-d174-508a-ad38-4608516d9b09', 'b2b5ef57-653e-55b8-a912-02a86660100f', '07889f32-5949-516c-a997-1317a4a3d11f', '2006-04-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('e5cf7e1e-9b7a-52ec-b3be-8f07b1a5d561', 'b2b5ef57-653e-55b8-a912-02a86660100f', '7cd4f9df-9b92-5f5f-961f-bf3b6e56df32', '2014-04-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('2bbeea73-fde4-59dc-a372-c9ac97a97ff5', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'c5d61586-ab82-51df-a76c-f99c12727321', '2016-07-01', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('ea7cc8b3-66b9-58b2-b25c-f5546db1bd9a', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'e5988319-d69a-5cb9-a56b-7100b9a5def9', '2026-11-04', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('f59b3eba-9795-5348-b891-2a2606e5d7b4', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'af5bf0a6-879d-5d01-b88c-cf068eb8ffef', '2026-09-21', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('f196fb3c-267c-561e-a6a8-e2c3eb2f1382', 'b2b5ef57-653e-55b8-a912-02a86660100f', '39177610-3ae1-5395-bd2a-1e1c83269973', '2019-06-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('f4a30516-4ae8-540b-8903-0503f063be87', 'b2b5ef57-653e-55b8-a912-02a86660100f', '8aeed46a-814d-5b64-b920-595889533e98', '2026-03-23', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1813,7 +1814,7 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('a164bbee-4fe2-5ba0-a084-047676b38e25', 'b2b5ef57-653e-55b8-a912-02a86660100f', '05c875f7-0829-5726-9d13-5e6d28ba6557', '2017-07-07', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('045c87da-fd3d-57ee-ab89-04a3ad646e0a', 'b2b5ef57-653e-55b8-a912-02a86660100f', '5edc89b4-8995-57fe-b8b2-6f58cb75a9ac', '2022-06-08', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('4ee364d7-6c96-5902-87f4-2c01e893e392', 'b2b5ef57-653e-55b8-a912-02a86660100f', '0527e0a1-ec9a-5e2d-84fa-62722d7541d1', '1992-07-01', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('99de3369-b01c-56c2-92e5-8817116771a5', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'df510a7e-98a5-5026-bc97-57e18bf4b698', '2018-06-05', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('0e3ac1ad-e13d-5c41-b514-c48e86449253', 'b2b5ef57-653e-55b8-a912-02a86660100f', '2fb00cbf-90e1-5a6a-9c56-7d7e65edf407', '2018-06-05', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('e8b47890-5961-5aed-b53c-ffdc05680da7', 'b2b5ef57-653e-55b8-a912-02a86660100f', '8b65b681-d835-5763-a500-b950b93215ca', '2026-08-18', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('d3febf86-3db2-5dca-a3fd-c0bb7eb3f9e9', 'b2b5ef57-653e-55b8-a912-02a86660100f', '0df47c5a-5d8a-561b-a2b4-23bf13fde8ec', '2014-05-08', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('17459927-ccf5-58cb-86d3-f1c6f1de0a7d', 'b2b5ef57-653e-55b8-a912-02a86660100f', '573a74ad-7b72-5124-9290-bb6ded8ce1ed', '1976-06-30', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1823,7 +1824,6 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('1b4affb7-2c83-5a60-91b4-d72d397ac182', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'bb023ad0-00c0-52d5-a843-853fc887f3d8', '2019-04-01', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('4f0d387a-a3dd-5411-a43b-f562723c53dc', 'b2b5ef57-653e-55b8-a912-02a86660100f', '24b1c717-ee09-5371-a03f-21d11c814b1c', '2019-03-19', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('e56856d0-63ff-542e-8c72-ebf58a157382', 'b2b5ef57-653e-55b8-a912-02a86660100f', '0836e1e5-5eb8-5e6d-94f5-b10a71c59bd5', '2019-03-19', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('82ff092b-d54e-5a10-a1c4-702cf4df6aa9', 'b2b5ef57-653e-55b8-a912-02a86660100f', '7e090efc-e236-5d54-8b20-b5e347841586', '2019-06-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('e0b7a350-ce0a-5872-9bf9-f450532e0557', 'b2b5ef57-653e-55b8-a912-02a86660100f', '517e6e0c-cb13-582e-a1b3-ece173597f2e', '2019-12-23', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('8323f0d4-9e5e-537e-9211-4424b1cb746e', 'b2b5ef57-653e-55b8-a912-02a86660100f', '5371f826-affc-5b8f-bf63-41e7c1f928f0', '2020-04-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('5dd61ae8-1d01-558c-8157-1c5040e11f0c', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'a7d0d273-980e-58e8-99c6-bec756e5828b', '2020-04-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1836,7 +1836,6 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('25fa18cb-bf48-599c-b2b6-8be21e00746f', 'b2b5ef57-653e-55b8-a912-02a86660100f', '9130332f-57a7-5cf0-8ce1-a58af2f8bf12', '2024-12-23', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('f5fbd5af-ddf2-5fdf-aa8c-52715327b9d4', 'b2b5ef57-653e-55b8-a912-02a86660100f', '6e75473e-bc3a-5dfe-985f-e072ad7fe07e', '2022-02-02', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('7051611d-e58d-51e5-b676-f522b679e4b9', 'b2b5ef57-653e-55b8-a912-02a86660100f', '901152b0-b4b7-5767-86dd-a5c90ae88060', '2023-01-04', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('85d7bbae-0923-53f1-bb10-babb1b1b8677', 'b2b5ef57-653e-55b8-a912-02a86660100f', '012e4817-b984-5626-9228-c277120db593', '2023-08-25', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('13cfd1c7-1a38-561d-8f8b-efc85f7554ae', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'c3864e82-ea19-5f21-bdd6-3f50ddfa32c8', '2024-04-01', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('07ab9db8-0a6d-55cd-b0d8-d54fc1b94355', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'ca2bdc89-cecd-5ecc-b86d-125b98de97af', '2023-10-02', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('e5d3d3ba-9b95-5063-a62f-668df624248d', 'b2b5ef57-653e-55b8-a912-02a86660100f', '14059d4b-f132-5749-aa33-b30040a442fb', '2025-03-24', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
@@ -1846,11 +1845,12 @@ insert into public.index_constituents (id, index_id, security_id, added_on, data
   ('14293146-5ab9-5512-9738-22408c8ff15b', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'e0774de6-66ce-51f6-9145-d6a502355938', '2026-08-05', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('4010f70d-3915-5288-b1a2-ddb7ab2aafd3', 'b2b5ef57-653e-55b8-a912-02a86660100f', '9b4b9c9e-586f-5287-9ba2-84a451b1cc8a', '2011-04-04', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('548cb693-d253-5289-ba53-7e4d6832b39a', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'd6145156-9c73-5f27-9dec-4a34cd9c3af8', '2025-11-28', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('9aa7ae55-6793-59c7-a047-5266fa04701a', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'ad872606-500c-51cb-8f62-492916d3dea6', '1994-09-30', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('330d20c9-b638-59dc-b375-edbfe627748d', 'b2b5ef57-653e-55b8-a912-02a86660100f', '4525892b-a531-57a8-8446-0fbe9b4b7291', '1994-09-30', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('c8f40dc9-3c83-51d4-8511-c5388a4a476f', 'b2b5ef57-653e-55b8-a912-02a86660100f', 'fb9c3a7c-2390-5e87-907e-42602557138f', '2025-11-03', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('0729c6cd-ee33-51b5-bdb1-4d1a4d51c6f4', 'b2b5ef57-653e-55b8-a912-02a86660100f', '46ae5d41-163f-59ce-a975-1674ad706027', '2026-06-01', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
   ('fa25bd9a-b334-574e-b2dc-ddc5a5102b04', 'b2b5ef57-653e-55b8-a912-02a86660100f', '1ef3fee8-678b-5b7e-b0de-9e578bf16b5d', '2026-06-29', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
-  ('d039b6f1-8821-532e-ad12-a558d2887264', 'b2b5ef57-653e-55b8-a912-02a86660100f', '8da1a4df-5743-5edb-94e6-98ed11c82001', '1957-03-04', '6ab91d57-3f28-5203-9653-b98826b5aa20');
+  ('d039b6f1-8821-532e-ad12-a558d2887264', 'b2b5ef57-653e-55b8-a912-02a86660100f', '8da1a4df-5743-5edb-94e6-98ed11c82001', '1957-03-04', '6ab91d57-3f28-5203-9653-b98826b5aa20'),
+  ('511f477c-1a79-5279-8a6b-a44e800bda0a', 'b2b5ef57-653e-55b8-a912-02a86660100f', '85acc971-8412-52b1-b616-2643fd6e8190', '2026-10-01', '6ab91d57-3f28-5203-9653-b98826b5aa20');
 
 -- themes (6 rows)
 insert into public.themes (id, slug, name) values

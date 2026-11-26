@@ -108,16 +108,19 @@ export class YahooTickerFeedSource implements NewsSource {
     const next = offset + this.perRun - top.length >= rest.length ? 0 : offset + this.perRun - top.length;
     const articles: RawArticle[] = [];
     const warnings: string[] = [];
+    let succeeded = 0;
     for (let i = 0; i < batch.length; i += 10) {
       const symbols = batch.slice(i, i + 10).map((t) => t.replace(".", "-")).join(",");
       const url = `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(symbols)}&region=US&lang=en-US`;
       try {
         const xml = await this.http.getText(url, "yahoo headline");
         articles.push(...toArticles(this.id, "en", "finance.yahoo.com", xml, ctx.since, url));
+        succeeded++;
       } catch (error) {
         warnings.push(error instanceof Error ? error.message : String(error));
       }
     }
-    return { articles, requests: this.http.requestCount - before, cursor: { offset: next }, warnings };
+    if (batch.length > 0 && succeeded === 0) throw new Error("No Yahoo Finance query succeeded: " + warnings[0]);
+    return { articles, requests: this.http.requestCount - before, cursor: { offset: warnings.length ? offset : next }, warnings };
   }
 }

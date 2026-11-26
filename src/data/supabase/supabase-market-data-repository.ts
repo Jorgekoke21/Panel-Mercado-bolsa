@@ -1,4 +1,5 @@
 import "server-only";
+import { PRIMARY_UNIVERSE } from "@/config/universe";
 import { DataAccessError } from "@/data/errors";
 import type { MarketDataRepository, MarketDataStatusSummary, SecurityRef } from "@/data/repositories/market-data-repository";
 import type { BenchmarkDefinition, BenchmarkQuote, SecurityMarketSnapshot } from "@/domain/market-data";
@@ -104,12 +105,20 @@ export class SupabaseMarketDataRepository {
 }
 
 export async function readMarketStatus(db: MarketRadarSupabase): Promise<MarketDataStatusSummary> {
-  const latest = await db.from("security_market_snapshots").select("as_of_date, source").order("as_of_date", { ascending: false }).limit(1).maybeSingle();
-  if (latest.error) throw new DataAccessError("Database query failed (market status)", "marketStatus", { cause: latest.error });
-  if (!latest.data) return { realSecurities: 0, asOf: null, sourceLabel: null };
-  const count = await db.from("security_market_snapshots").select("security_id", { count: "exact", head: true }).eq("as_of_date", latest.data.as_of_date);
-  if (count.error) throw new DataAccessError("Database query failed (market status)", "marketStatus", { cause: count.error });
-  return { realSecurities: count.count ?? 0, asOf: latest.data.as_of_date, sourceLabel: PRICE_SOURCE_LABELS[latest.data.source] ?? latest.data.source };
+  const membership = await db.from("v_index_memberships").select("security_id").eq("index_slug", PRIMARY_UNIVERSE.indexSlug);
+  if (membership.error) throw new DataAccessError("Database query failed (market status)", "marketStatus", { cause: membership.error });
+  const ids = membership.data.flatMap(({ security_id }) => security_id ? [security_id] : []);
+  const slices = Array.from({ length: Math.ceil(ids.length / CHUNK) }, (_, index) => ids.slice(index * CHUNK, (index + 1) * CHUNK));
+  const batches = await Promise.all(slices.map(async (slice) => {
+    const latest = await db.from("security_market_snapshots").select("as_of_date, source").in("security_id", slice);
+    if (latest.error) throw new DataAccessError("Database query failed (market status)", "marketStatus", { cause: latest.error });
+    return latest.data;
+  }));
+  const loaded = batches.flat();
+  const date = loaded.reduce<string | null>((latest, row) => !latest || row.as_of_date > latest ? row.as_of_date : latest, null);
+  const current = loaded.filter((row) => row.as_of_date === date);
+  const sources = [...new Set(current.map(({ source }) => PRICE_SOURCE_LABELS[source] ?? source))];
+  return { realSecurities: current.length, asOf: date, sourceLabel: sources.join(" + ") || null, universeSize: ids.length };
 }
 
 /**

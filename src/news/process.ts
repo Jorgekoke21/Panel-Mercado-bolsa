@@ -154,7 +154,8 @@ export function processArticle(raw: RawArticle, g: Gazetteer, options: ProcessOp
     language,
     canonicalUrl,
     urlHash: urlHash(canonicalUrl),
-    titleHash: sha1(normalizeTitle(title)),
+    // El titular de EDGAR es una plantilla. Dos filings con el mismo ítem son documentos distintos.
+    titleHash: sha1(raw.sourceId === "sec-8k" ? `edgar:${raw.hints?.accession ?? canonicalUrl}` : tier === 1 ? canonicalUrl : normalizeTitle(title)),
     publisherKey,
     tier,
     stale,
@@ -175,7 +176,7 @@ export function processArticle(raw: RawArticle, g: Gazetteer, options: ProcessOp
 }
 
 /** Empresa sujeto del titular: la de mayor confianza y, a igualdad, la primera mencionada. */
-export function primaryCompany(article: Pick<ProcessedArticle, "signals">): NodeKey | null {
+export function primaryCompany(article: { signals: Pick<ArticleSignals, "links"> }): NodeKey | null {
   const companies = article.signals.links.filter((l) => l.node.startsWith("company:") && l.relation === "DIRECT");
   const best = companies.reduce<EntityLink | null>((acc, l) => (!acc || l.confidence > acc.confidence + 0.05 ? l : acc), null);
   return best?.node ?? null;

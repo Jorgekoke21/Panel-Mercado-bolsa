@@ -1,4 +1,7 @@
+import { businessEn, businessEs } from "./business";
+
 export const messagesEn = {
+  business: businessEn,
   common: {
     menu: "Menu", mainNavigation: "Main navigation", searchCompanies: "Search companies", searchUnavailable: "Search unavailable", searchHint: "Search ticker or company  ( / )",
     language: "Language", spanish: "Spanish", english: "English", loading: "Loading…", retry: "Retry", notFound: "Not found", all: "All", never: "never",
@@ -35,6 +38,7 @@ export const messagesEn = {
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : T[K] extends readonly string[] ? readonly string[] : Widen<T[K]> };
 
 export const messagesEs: Widen<typeof messagesEn> = {
+  business: businessEs,
   common: {
     menu: "Menú", mainNavigation: "Navegación principal", searchCompanies: "Buscar empresas", searchUnavailable: "Búsqueda no disponible", searchHint: "Buscar ticker o empresa  ( / )",
     language: "Idioma", spanish: "Español", english: "Inglés", loading: "Cargando…", retry: "Reintentar", notFound: "No encontrado", all: "Todos", never: "nunca",

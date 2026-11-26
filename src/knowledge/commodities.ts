@@ -19,6 +19,8 @@ export interface CommodityDef {
 export const COMMODITY_CONTEXT = /\b(price|prices|prices?\s+of|futures|ounce|barrel|bbl|tonne|ton|output|production|supply|demand|mine|mining|miners?|producers?|exports?|imports?|market|rally|record|traders|investors|bullion|spot|precio|precios|cours|preis|preise|onza|barril)\b|\$\s?\d/i;
 
 export const COMMODITIES: readonly CommodityDef[] = [
+  { code: "wti", name: "WTI", group: "energy", unit: "USD/bbl", aliases: ["WTI", "West Texas Intermediate", "Cushing"] },
+  { code: "brent", name: "Brent", group: "energy", unit: "USD/bbl", aliases: ["Brent", "Brent crude"] },
   { code: "crude_oil", name: "Crude oil", group: "energy", unit: "USD/bbl", aliases: ["crude oil", "crude", "oil price", "oil prices", "Brent", "WTI", "OPEC", "OPEC+", "oil output", "oil supply", "oil demand", "oil exports", "barrel", "petróleo", "crudo", "pétrole", "Erdöl", "Ölpreis", "Ölpreise", "petrolio", "oil"], contextRequired: ["oil", "barrel"] },
   { code: "natural_gas", name: "Natural gas", group: "energy", unit: "USD/MMBtu", aliases: ["natural gas", "LNG", "liquefied natural gas", "Henry Hub", "TTF", "gas prices", "gas natural", "gaz naturel", "Erdgas", "Gaspreis"] },
   { code: "coal", name: "Coal", group: "energy", unit: "USD/t", aliases: ["coal", "thermal coal", "carbón", "charbon", "Kohle"], contextRequired: ["coal"] },
