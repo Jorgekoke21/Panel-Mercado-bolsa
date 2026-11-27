@@ -1,7 +1,11 @@
 import type { Locale } from "./messages";
 import type { CommodityFamily, InstrumentType } from "@/domain/commodities";
+import { formatDate } from "@/lib/format";
 
 const en = {
+  spotGroup: "Published spot prices", monthlyGroup: "Monthly averages", uncoveredGroup: "No price series", delayed: "Published with a delay",
+  previousObservation: "vs. previous observation", previousMonth: "vs. previous month", coverageSummary: "with a price series", reviewDate: "Stored data downloaded", openSource: "Open original source",
+  notLoaded: "Price series not yet loaded", possibleDelay: "May be out of date", noGainers: "No gains", noLosers: "No losses", compared: "series compared",
   summary: "Overview", priceTab: "Price", driversTab: "What moves it", exposureTab: "Sectors and companies", newsTab: "News", sourcesTab: "Data and sources", sections: "Commodity sections",
   monthlyLatest: "Latest monthly benchmark", dailyLatest: "Latest published spot assessment", seeAll: "View all", seeMore: "Show more", additional: "additional mechanisms", moreRelations: "More relationships", fullMatrix: "Full performance matrix", performance: "Performance", volatilityTab: "Volatility", weeks52: "52 weeks", newsAnalysis: "Analyze event", loadMore: "Load 10 more events", shown: "events shown", chains: "Mechanism chains", method: "Methodology and limitations",
   dailyUnavailable: "Daily technical indicators unavailable: this source publishes a monthly average, not daily OHLC.", missingIndicators: "Technical indicators unavailable: no approved price series.", noAtr: "ATR and volume unavailable: the source supplies daily assessments without OHLC or traded volume.", noDocumented: "No documented company exposure in the existing graph.", noSeparateInference: "No separate inferred company exposure is defined; industry membership remains a sector relationship.",
@@ -10,7 +14,7 @@ const en = {
   monthly: "Monthly average · not a daily spot quote", daily: "Daily spot assessment · delayed", noDaily: "Monthly series: daily returns and daily indicators are unavailable.",
   noSource: "No suitable free source with verified storage permissions is configured. No proxy or invented price is shown.",
   matrix: "Performance matrix", map: "Market map", equal: "Equal tile sizes · no market-cap weighting", ranking: "Rankings · daily data only", emptyRanking: "Insufficient comparable data",
-  drivers: "What is moving commodities", moves: "What moves this market", potential: "POTENTIAL RELATIONSHIP", caveat: "A relationship is not causation or a price prediction. Signs describe possible sensitivity when the factor increases.",
+  drivers: "Structural factors", moves: "Structural factors", potential: "POTENTIAL RELATIONSHIP", caveat: "The signs show the estimated direction of the relationship if the factor increases.",
   sectors: "Related sectors and industries", companies: "Related companies", sectoral: "SECTOR RELATIONSHIP", documented: "DOCUMENTED EXPOSURE", direct: "DIRECT", sourceBased: "SOURCE-BASED",
   relationship: "Relationship", mechanism: "Mechanism", horizon: "Horizon", confidence: "Confidence", evidence: "Evidence", reviewed: "Reviewed", noRelations: "No supported relationship is defined in the existing graph.",
   news: "Related news and events · last 7 days", all: "All", macro: "Macro", geopolitics: "Geopolitics", supply: "Supply", demand: "Demand", corporate: "Companies", regulation: "Regulation", noNews: "No related events in the selected window.",
@@ -30,7 +34,10 @@ const en = {
 type Copy = { [K in keyof typeof en]: typeof en[K] };
 const es: Copy = {
   ...en,
-  summary: "Resumen", priceTab: "Precio", driversTab: "Qué lo mueve", exposureTab: "Sectores y empresas", newsTab: "Noticias", sourcesTab: "Datos y fuentes", sections: "Secciones de la materia prima",
+  spotGroup: "Precios spot publicados", monthlyGroup: "Medias mensuales", uncoveredGroup: "Sin serie de precios", delayed: "Publicación con desfase",
+  previousObservation: "frente a la observación anterior", previousMonth: "frente al mes anterior", coverageSummary: "con serie de precios", reviewDate: "Descarga de los datos guardados", openSource: "Abrir fuente original",
+  notLoaded: "Serie de precios pendiente de carga", possibleDelay: "Posible retraso de actualización", noGainers: "Sin subidas", noLosers: "Sin caídas", compared: "series comparadas",
+  summary: "Resumen", priceTab: "Precio", driversTab: "Factores", exposureTab: "Sectores y empresas", newsTab: "Noticias", sourcesTab: "Datos y fuentes", sections: "Secciones de la materia prima",
   monthlyLatest: "Último benchmark mensual", dailyLatest: "Última evaluación spot publicada", seeAll: "Ver todos", seeMore: "Ver más", additional: "mecanismos adicionales", moreRelations: "Más relaciones", fullMatrix: "Matriz de rendimiento completa", performance: "Rendimiento", volatilityTab: "Volatilidad", weeks52: "52 semanas", newsAnalysis: "Analizar evento", loadMore: "Cargar 10 eventos más", shown: "eventos mostrados", chains: "Cadenas de mecanismos", method: "Metodología y limitaciones",
   dailyUnavailable: "Indicadores técnicos diarios no disponibles: esta fuente publica una media mensual y no OHLC diario.", missingIndicators: "Indicadores técnicos no disponibles: no hay una serie de precios aprobada.", noAtr: "ATR y volumen no disponibles: la fuente publica evaluaciones diarias sin OHLC ni volumen negociado.", noDocumented: "No hay exposición empresarial documentada en el grafo existente.", noSeparateInference: "No hay otra exposición empresarial inferida definida; la pertenencia a una industria se mantiene como relación sectorial.",
   title: "Materias primas", subtitle: "Metales, energía y materiales estratégicos que conectan la economía mundial con sectores y empresas.",
@@ -38,7 +45,7 @@ const es: Copy = {
   monthly: "Media mensual · no es una cotización spot diaria", daily: "Evaluación spot diaria · con retraso", noDaily: "Serie mensual: no hay variaciones diarias ni indicadores técnicos diarios.",
   noSource: "No hay una fuente gratuita adecuada configurada con permisos de almacenamiento verificados. No se muestra ningún proxy ni precio inventado.",
   matrix: "Matriz de rendimiento", map: "Mapa de mercado", equal: "Bloques de igual tamaño · sin ponderar por capitalización", ranking: "Rankings · solo datos diarios", emptyRanking: "Datos comparables insuficientes",
-  drivers: "Qué está moviendo las materias primas", moves: "Qué mueve este mercado", potential: "RELACIÓN POTENCIAL", caveat: "Una relación no implica causalidad ni predice el precio. Los signos describen posibles sensibilidades cuando aumenta el factor.",
+  drivers: "Factores estructurales", moves: "Factores estructurales", potential: "RELACIÓN POTENCIAL", caveat: "Los signos indican la dirección estimada de la relación si aumenta el factor.",
   sectors: "Sectores e industrias relacionados", companies: "Empresas relacionadas", sectoral: "RELACIÓN SECTORIAL", documented: "EXPOSICIÓN DOCUMENTADA", direct: "DIRECTO", sourceBased: "SEGÚN FUENTES",
   relationship: "Relación", mechanism: "Mecanismo", horizon: "Horizonte", confidence: "Confianza", evidence: "Evidencia", reviewed: "Revisado", noRelations: "No hay una relación justificada definida en el grafo existente.",
   news: "Noticias y eventos relacionados · últimos 7 días", all: "Todas", macro: "Macro", geopolitics: "Geopolítica", supply: "Oferta", demand: "Demanda", corporate: "Empresas", regulation: "Regulación", noNews: "No hay eventos relacionados en el periodo seleccionado.",
@@ -58,6 +65,11 @@ const es: Copy = {
 export const commodityCopy = (locale: Locale) => locale === "es" ? es : en;
 export const commodityName = (locale: Locale, slug: string) => commodityCopy(locale).names[slug as keyof typeof en.names] ?? slug;
 export const familyName = (locale: Locale, family: CommodityFamily) => commodityCopy(locale).families[family];
+export function commodityObservationLabel(date: string, monthly: boolean, locale: Locale): string {
+  if (!monthly) return formatDate(date, locale);
+  const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
+  return locale === "es" ? `Media de ${month}` : `${month} average`;
+}
 export function instrumentHelp(locale: Locale, type: InstrumentType) {
   const c = commodityCopy(locale);
   return ({ SPOT: c.spotHelp, FUTURE: c.futureHelp, CONTINUOUS_FUTURE: c.continuousHelp, BENCHMARK: c.benchmarkHelp, INDEX: c.benchmarkHelp, PROXY: c.proxyHelp })[type];

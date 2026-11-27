@@ -112,6 +112,13 @@ describe("Returns and reusable technical indicators", () => {
     expect(m.rsi).toBeNull(); expect(m.atr).toBeNull(); expect(m.high52w).toBeNull(); expect(m.overlays).toEqual([]);
     expect(commoditySeriesStatus(series(gold))).toBe("PARTIAL");
   });
+  it("uses the previous month's average even when that month has more days", () => {
+    const monthly = series(gold, 3);
+    ["2026-09-30", "2026-10-31", "2026-11-30"].forEach((date, index) => { monthly.observations[index]!.date = date; });
+    expect(commodityMetrics(monthly).returns["1M"]).toBeCloseTo(102 / 101 - 1);
+    monthly.observations.splice(1, 1);
+    expect(commodityMetrics(monthly).returns["1M"]).toBeNull();
+  });
   it("keeps missing, short history and stale boundaries null", () => {
     expect(commodityMetrics(null).close).toBeNull(); expect(commodityMetrics(series(wti, 5)).rsi).toBeNull();
     const s = series(wti, 2); s.observations[1]!.date = "2025-02-01";
@@ -143,6 +150,15 @@ describe("Incremental commodity sync", () => {
     const result = await syncCommodities(t.store, t.adapters, { since: "2020-01-01", slug: "wti" });
     expect(result.failed).toHaveLength(1); expect(t.data.size).toBe(0);
   });
+  it("keeps the latest stored data if the provider returns an older workbook", async () => {
+    const t = setup();
+    await syncCommodities(t.store, t.adapters, { since: "2020-01-01", slug: "wti" });
+    t.adapters[0]!.history = async (instrument) => series(instrument, 299);
+    const result = await syncCommodities(t.store, t.adapters, { since: "2020-01-01", slug: "wti" });
+    expect(result.failed[0]?.message).toContain("older edition");
+    expect(t.data.get(wti.id)?.observations).toHaveLength(300);
+    expect(t.writes()).toBe(1);
+  });
 });
 const universe = buildUniverse([]), gazetteer = buildGazetteer(universe);
 describe("News entities, graph relationships and Ask grounding", () => {
@@ -160,7 +176,7 @@ describe("News entities, graph relationships and Ask grounding", () => {
   const node = (code: string) => ({ id: code, taxonomyCode: "GICS", code, name: code, slug: code });
   const security = { companyId: "fcx", companyName: "Freeport", companySlug: "freeport", ticker: "FCX", securityId: "fcx-s", isPrimary: true, shareClass: null, currency: "USD", headquarters: { city: null, region: null, countryCode: "US", countryName: "United States" }, exchange: { id: "XNYS", mic: "XNYS", name: "NYSE", acronym: "NYSE", countryCode: "US" }, securityName: "Freeport", classification: { taxonomyCode: "GICS", sector: node("15"), industryGroup: node("1510"), industry: node("151040"), subIndustry: node("15104025") } } satisfies SecuritySummary;
   function repos() {
-    return { reference: { listSecurities: async () => [security] }, news: new MemoryNewsRepository(), commodities: { get: async (slug: string) => { const c = COMMODITY_CATALOG.find((c) => c.slug === slug)!; return { commodity: c, series: slug === "gold" ? series(gold) : null, status: slug === "gold" ? "PARTIAL" : "MISSING" }; } } } as unknown as Repositories;
+    return { reference: { listSecurities: async () => [security], listIndices: async () => [] }, news: new MemoryNewsRepository(), commodities: { get: async (slug: string) => { const c = COMMODITY_CATALOG.find((c) => c.slug === slug)!; return { commodity: c, series: slug === "gold" ? series(gold) : null, status: slug === "gold" ? "PARTIAL" : "MISSING" }; } } } as unknown as Repositories;
   }
   it("never upgrades industry membership into documented company exposure; reverse traversal works", async () => {
     const r = repos(); const relations = await getCommodityRelations(r, ["commodity:copper"]);

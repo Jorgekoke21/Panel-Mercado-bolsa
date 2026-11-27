@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 import type { StatementCell, StatementColumn, StatementRow } from "@/services/company-fundamentals";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/messages";
 import { lineItemLabel } from "@/i18n/domain";
+import { ReadingHelp } from "@/components/company/reading-panel";
 
 /**
  * Tabla de estados financieros. Cada celda explica su procedencia en el tooltip:
@@ -56,7 +57,7 @@ export function StatementTable({ title, columns, rows, locale = DEFAULT_LOCALE }
     <Table caption={title}>
       <THead>
         <tr>
-          <Th className="w-56">{title}</Th>
+          <Th scope="col" className="sticky left-0 z-[1] w-44 bg-surface sm:w-56">{title}</Th>
           {columns.map((c) => (
             <Th key={c.end} numeric title={`${locale === "es" ? "Periodo finalizado" : "Period ending"} ${c.sublabel}`}>
               <span className="block">{c.label}</span>
@@ -68,10 +69,11 @@ export function StatementTable({ title, columns, rows, locale = DEFAULT_LOCALE }
       <tbody>
         {rows.map((row) => (
           <Tr key={row.lineItem}>
-            <Td className="text-fg-secondary">
+            <th scope="row" className="sticky left-0 z-[1] min-w-28 max-w-36 border-r border-border bg-surface px-2.5 py-1.5 text-left text-xs font-normal whitespace-normal text-fg-secondary sm:max-w-56">
               {lineItemLabel(locale, row.lineItem, row.label)}
               {row.unit === "per_share" && <span className="ml-1 text-[10px] text-fg-muted">USD</span>}
-            </Td>
+              <ReadingHelp locale={locale} metric={row.lineItem} />
+            </th>
             {row.cells.map((cell, i) => (
               <Td key={columns[i]?.end ?? i} numeric>
                 <StatementCellView cell={cell} unit={row.unit} locale={locale} />

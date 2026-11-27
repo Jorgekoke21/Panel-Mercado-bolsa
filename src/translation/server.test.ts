@@ -1,7 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
-import { LibreTranslateProvider, OllamaTranslateGemmaProvider } from "./server";
+import { headlineProvider, LibreTranslateProvider, OllamaTranslateGemmaProvider } from "./server";
 
 describe("local translation adapters", () => {
+  it("uses the configured provider consistently for live pages and cache jobs", () => {
+    vi.stubEnv("HEADLINE_TRANSLATION_PROVIDER", "libretranslate");
+    try { expect(headlineProvider()).toBeInstanceOf(LibreTranslateProvider); }
+    finally { vi.unstubAllEnvs(); }
+  });
+
+  it("clarifies tariff evasion before translation without modifying the original headline", async () => {
+    const original = "Mexico urges partners to crack down on tariff dodging";
+    const fetcher = vi.fn(async (_url: URL, init: RequestInit) => {
+      expect(JSON.parse(String(init.body)).q).toEqual(["Mexico urges partners to crack down on tariff evasion"]);
+      return new Response(JSON.stringify({ translatedText: ["México insta a combatir la evasión arancelaria"] }));
+    });
+    expect(await new LibreTranslateProvider("finance-2", "http://127.0.0.1:5000", fetcher as typeof fetch).translateBatch([original], "en", "es")).toEqual(["México insta a combatir la evasión arancelaria"]);
+    expect(original).toContain("tariff dodging");
+  });
   it("calls TranslateGemma with the documented translation prompt", async () => {
     const fetcher = vi.fn(async (_url: URL, init: RequestInit) => {
       const request = JSON.parse(String(init.body));

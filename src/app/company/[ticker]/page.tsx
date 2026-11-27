@@ -1,3 +1,6 @@
+import { FinancialReading } from "@/components/company/financial-reading";
+import { EarningsReading } from "@/components/company/earnings-reading";
+import { getEarningsView, getFinancialsView } from "@/services/company-fundamentals";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BusinessDNA } from "@/components/business/business-profile";
@@ -45,6 +48,9 @@ export default async function CompanyOverviewPage({ params }: PageProps<"/compan
 
   return (
     <>
+      <Suspense fallback={<p role="status" className="text-xs text-fg-muted">{messages.common.loading}</p>}>
+        <CompanyOverviewReading header={header} locale={locale} />
+      </Suspense>
       <div className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_17rem]">
         {real ? <PriceChartPanel title={es ? "Histórico de precios" : "Price history"} chart={real.chart} provenance={real.provenance} firstSession={real.firstSession} locale={locale} /> : (
           <Panel title={es ? "Histórico de precios" : "Price history"}>
@@ -79,6 +85,27 @@ export default async function CompanyOverviewPage({ params }: PageProps<"/compan
       </Suspense>
     </>
   );
+}
+
+async function CompanyOverviewReading({ header, locale }: { header: CompanyHeaderData; locale: Locale }) {
+  const { security, realMarketData } = header;
+  const es = locale === "es";
+  const repos = getRepositories();
+  const [earnings, finances] = await Promise.all([
+    getEarningsView(repos, security),
+    getFinancialsView(repos, security, "annual"),
+  ]);
+  const snapshot = realMarketData?.snapshot;
+  return <div className="grid min-w-0 gap-2">
+    {earnings && <EarningsReading data={earnings} locale={locale} currency={security.currency} compact />}
+    {finances && <FinancialReading data={finances} locale={locale} currency={security.currency} compact />}
+    <section aria-label={es ? "Explorar la empresa" : "Explore this company"} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card border border-border-strong bg-surface px-3 py-2 text-xs">
+      {snapshot?.price != null && <span className="text-fg-secondary"><strong>{es ? "Último cierre" : "Latest close"}</strong> {formatPrice(snapshot.price, security.currency, locale)} · {formatDate(snapshot.asOfDate, locale)}</span>}
+      <Link href={companyPath(security.ticker, "earnings")} className="font-semibold text-link hover:underline">{es ? "Leer resultados →" : "Read earnings →"}</Link>
+      <Link href={companyPath(security.ticker, "financials")} className="font-semibold text-link hover:underline">{es ? "Entender beneficio y caja →" : "Understand profit and cash →"}</Link>
+      <Link href={companyPath(security.ticker, "valuation")} className="font-semibold text-link hover:underline">{es ? "Explorar valoración →" : "Explore valuation →"}</Link>
+    </section>
+  </div>;
 }
 
 async function CompanyDetailSections({ header, locale }: { header: CompanyHeaderData; locale: Locale }) {

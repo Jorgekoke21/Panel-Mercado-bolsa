@@ -3,7 +3,7 @@ import { COMMODITY_PERIODS } from "@/domain/commodities";
 import { atr, ema, macd, rsi, sma } from "@/lib/calculations/indicators";
 import { simpleReturn } from "@/lib/calculations/returns";
 
-export function periodTarget(date: string, period: CommodityPeriod): string {
+export function periodTarget(date: string, period: CommodityPeriod, monthEnd = false): string {
   const d = new Date(`${date}T00:00:00Z`);
   if (period === "YTD") return `${d.getUTCFullYear() - 1}-12-31`;
   if (period === "1D" || period === "1W") d.setUTCDate(d.getUTCDate() - (period === "1D" ? 1 : 7));
@@ -11,7 +11,8 @@ export function periodTarget(date: string, period: CommodityPeriod): string {
     const day = d.getUTCDate();
     d.setUTCDate(1);
     d.setUTCMonth(d.getUTCMonth() - ({ "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 }[period]));
-    d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+    const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    d.setUTCDate(monthEnd ? lastDay : Math.min(day, lastDay));
   }
   return d.toISOString().slice(0, 10);
 }
@@ -21,11 +22,11 @@ export function commodityMetrics(series: CommoditySeries | null) {
   const daily = series?.instrument.frequency === "daily";
   const returns = Object.fromEntries(COMMODITY_PERIODS.map((period) => {
     if (!last || (!daily && (period === "1D" || period === "1W"))) return [period, null];
-    const target = periodTarget(last.date, period);
+    const target = periodTarget(last.date, period, !daily);
     const base = period === "1D" ? bars.at(-2) : bars.findLast((b) => b.date <= target);
-    // Refuse a stale boundary: <=7 calendar days for daily, <=35 for monthly.
+    // Allow for daily market closures. Monthly returns require the specific month's average.
     const gap = base ? (Date.parse(target) - Date.parse(base.date)) / 86400000 : Infinity;
-    return [period, base && gap <= (daily ? 7 : 35) ? simpleReturn(base.close, last.close) : null];
+    return [period, base && gap <= (daily ? 7 : 0) ? simpleReturn(base.close, last.close) : null];
   })) as Record<CommodityPeriod, number | null>;
   const closes = daily ? bars.map((b) => b.close) : [];
   const tail = <T>(a: T[]) => a.at(-1) ?? null;

@@ -124,7 +124,7 @@ export function explainMove(input: MoveInput, locale: Locale = DEFAULT_LOCALE): 
   const unusual = Math.abs(r) >= threshold || (input.range === "1D" && bigVolume && Math.abs(r) >= 0.01);
   const unusualReason = unusual
     ? locale === "es" ? `movimiento de ${magnitudePercent(Math.abs(r))} frente al umbral de ${magnitudePercent(threshold)}${bigVolume ? `, volumen relativo ${formatNumber(input.relativeVolume, 1, locale)}×` : ""}` : `size ${magnitudePercent(Math.abs(r))} vs threshold ${magnitudePercent(threshold)}${bigVolume ? `, relative volume ${formatNumber(input.relativeVolume, 1, locale)}×` : ""}`
-    : locale === "es" ? `movimiento de ${magnitudePercent(Math.abs(r))}, por debajo del umbral de ${magnitudePercent(threshold)} (≈1,5× el rango diario habitual de la acción, ATR 14)` : `size ${magnitudePercent(Math.abs(r))} is below the ${magnitudePercent(threshold)} threshold (≈1.5× the stock's typical daily range, ATR 14)`;
+    : locale === "es" ? `movimiento de ${magnitudePercent(Math.abs(r))}, por debajo del umbral para ${input.range} (${magnitudePercent(threshold)})` : `size ${magnitudePercent(Math.abs(r))} is below the ${input.range} threshold (${magnitudePercent(threshold)})`;
 
   // Componente dominante.
   let driver: MoveDriver = "mixed";

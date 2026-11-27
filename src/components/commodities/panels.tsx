@@ -3,10 +3,9 @@ import { Cable, Coins, Flame, Droplets, Pickaxe, Network } from "lucide-react";
 import { Panel } from "@/components/ui/panel";
 import { Badge } from "@/components/ui/badge";
 import { PerformanceBadge } from "@/components/market/performance-badge";
-import { Sparkline } from "@/components/market/sparkline";
 import { Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { COMMODITY_PERIODS } from "@/domain/commodities";
-import { commodityCopy, commodityName, familyName } from "@/i18n/commodities";
+import { commodityCopy, commodityName, commodityObservationLabel, familyName } from "@/i18n/commodities";
 import type { Locale } from "@/i18n/messages";
 import { classificationLabel } from "@/i18n/classification";
 import { horizonLabel, mechanismLabel } from "@/i18n/domain";
@@ -14,29 +13,61 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import type { CommodityView, getCommodityRelations } from "@/services/commodities";
 import type { Relation } from "@/knowledge/types";
 import { commodityRationale } from "@/i18n/commodity-relations";
-import { isStale } from "@/domain/provenance";
+import { isCommodityObservationStale } from "@/commodities/freshness";
 import { COMMODITY_BY_CODE } from "@/knowledge/commodities";
-import { commodityHref } from "@/commodities/catalog";
+import { COMMODITY_INSTRUMENTS, commodityHref } from "@/commodities/catalog";
 
 const ICONS = { gold: Coins, silver: Coins, wti: Droplets, brent: Droplets, "natural-gas": Flame, copper: Cable, uranium: Pickaxe, lithium: Pickaxe };
 export function CommodityIcon({ slug }: { slug: string }) { const Icon = ICONS[slug as keyof typeof ICONS] ?? Pickaxe; return <Icon className="h-5 w-5 shrink-0" aria-hidden />; }
-export function CommodityProvenance({ view, locale }: { view: CommodityView; locale: Locale }) {
-  const c = commodityCopy(locale), s = view.series;
-  return <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-fg-muted"><Badge variant={view.status === "REAL" ? "official" : view.status === "PARTIAL" ? "warning" : "neutral"}>{view.status}</Badge>
-    {s ? <><span>{s.provenance.sourceLabel} · {s.provenance.asOf}</span><span>{s.instrument.frequency === "daily" ? c.daily : c.monthly}</span>{isStale(s.provenance, new Date(), (s.instrument.frequency === "monthly" ? 62 : 4) * 86400000) ? <Badge variant="warning">{c.stale}</Badge> : null}</> : <span>{c.missing}</span>}
-  </div>;
+export function CommodityProvenance({ view, locale, now }: { view: CommodityView; locale: Locale; now: Date }) {
+  const c = commodityCopy(locale);
+  const { series, metrics, commodity } = view;
+  if (!series || !metrics.asOf) {
+    const configured = COMMODITY_INSTRUMENTS.some((instrument) => instrument.commoditySlug === commodity.slug);
+    return <p className="text-xs text-fg-muted">{configured ? c.notLoaded : c.uncoveredGroup}</p>;
+  }
+  const { instrument } = series;
+  const monthly = instrument.frequency === "monthly";
+  const provider = instrument.provider === "eia" ? "EIA" : series.provenance.sourceLabel;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+      <span>{commodityObservationLabel(metrics.asOf, monthly, locale)} · {provider}</span>
+      {!monthly && <span>{c.delayed}</span>}
+      {isCommodityObservationStale(metrics.asOf, instrument.frequency, now) && <Badge variant="warning">{c.possibleDelay}</Badge>}
+    </div>
+  );
 }
-export function CommodityCard({ view, locale }: { view: CommodityView; locale: Locale }) {
-  const c = commodityCopy(locale), s = view.series, i = s?.instrument;
-  const period = i?.frequency === "monthly" ? "1M" : "1D";
-  return <article className="min-w-0 rounded-card border-2 border-border-brand bg-surface p-3">
-    <div className="flex items-center gap-2"><CommodityIcon slug={view.commodity.slug} /><Link className="font-display text-[17px] font-bold hover:text-link" href={`/commodity/${view.commodity.slug}`}>{commodityName(locale, view.commodity.slug)}</Link></div>
-    <p className="mt-1 truncate text-[10px] text-fg-muted" title={i?.name}>{i ? `${i.provider === "eia" ? "EIA" : "World Bank"} · ${i.providerSymbol} · ${c.types[i.instrumentType]}` : c.missing}</p>
-    <p className="mt-2 text-[10px] text-fg-muted">{i ? i.frequency === "monthly" ? c.monthlyLatest : c.dailyLatest : c.price}</p>
-    <div className="flex flex-wrap items-baseline gap-x-2"><span className="font-display text-2xl font-bold tabular-nums">{formatNumber(view.metrics.close, 2, locale)}</span><span className="text-[10px] text-fg-muted" title={c.unitHelp}>{i ? `${i.currency} / ${c.units[i.priceUnit]}` : "—"}</span></div>
-    <div className="mt-2 flex items-center justify-between gap-2 text-xs">{i ? <span><PerformanceBadge value={view.metrics.returns[period]} label={period} /> <span className="text-[10px] text-fg-muted">{period}</span></span> : <span className="text-fg-muted">{c.missing}</span>}<Sparkline className="shrink-0" values={s?.observations.slice(-30).map((b) => b.close) ?? []} /></div>
-    <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-border pt-2 text-[9px] text-fg-muted"><Badge variant={view.status === "REAL" ? "official" : view.status === "PARTIAL" ? "warning" : "neutral"}>{view.status}</Badge>{i && <span>{i.frequency === "monthly" ? (locale === "es" ? "Mensual" : "Monthly") : (locale === "es" ? "Diaria · con retraso" : "Daily · delayed")} · {view.metrics.asOf}</span>}</div>
-  </article>;
+
+export function CommodityCard({ view, locale, now }: { view: CommodityView; locale: Locale; now: Date }) {
+  const c = commodityCopy(locale);
+  const { commodity, series, metrics } = view;
+  const instrument = series?.instrument;
+  const monthly = instrument?.frequency === "monthly";
+  const period = monthly ? "1M" : "1D";
+  const changeLabel = monthly ? c.previousMonth : c.previousObservation;
+  return (
+    <Link href={`/commodity/${commodity.slug}`} className="group flex min-w-0 flex-col gap-2 rounded-card border border-border-strong bg-surface px-3 py-2.5 hover:border-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+      <h3 className="flex items-center gap-2 text-sm font-bold group-hover:text-link">
+        <CommodityIcon slug={commodity.slug} />{commodityName(locale, commodity.slug)}
+        <span className="ml-auto text-link" aria-hidden>›</span>
+      </h3>
+      {instrument && (
+        <>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-display text-2xl font-bold tabular-nums">{formatNumber(metrics.close, 2, locale)}</span>
+            <span className="text-xs text-fg-muted">{instrument.currency} / {c.units[instrument.priceUnit]}</span>
+          </div>
+          {metrics.returns[period] !== null && (
+            <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
+              <PerformanceBadge value={metrics.returns[period]} />
+              <span className="text-fg-muted">{changeLabel}</span>
+            </div>
+          )}
+        </>
+      )}
+      <CommodityProvenance view={view} locale={locale} now={now} />
+    </Link>
+  );
 }
 export function PerformanceMatrix({ views, locale, availableOnly = false }: { views: CommodityView[]; locale: Locale; availableOnly?: boolean }) {
   const c = commodityCopy(locale);

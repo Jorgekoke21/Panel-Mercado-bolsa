@@ -1,3 +1,5 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
+import { companyWatch } from "@/lib/watchlist";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EntityHeader } from "@/components/entity/entity-header";
@@ -31,6 +33,7 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
         title={security.companyName}
         code={security.ticker}
         crumbs={header.crumbs}
+        actions={<WatchButton target={companyWatch(security.ticker, security.companyName)} />}
         meta={
           <>
             <span title={security.exchange.name}>{security.exchange.acronym ?? security.exchange.mic}{security.shareClass ? ' · ' + (locale === "es" ? "Clase " : "Class ") + security.shareClass : ""}</span>
@@ -42,9 +45,6 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
                 {listing.ticker}
               </Link>
             ))}
-            <Link href={"/watchlist?ticker=" + encodeURIComponent(security.ticker)} className="font-semibold text-link hover:underline">
-              {locale === "es" ? "Añadir a seguimiento" : "Add to watchlist"}
-            </Link>
           </>
         }
         aside={

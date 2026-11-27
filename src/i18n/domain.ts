@@ -48,6 +48,11 @@ export function mechanismLabel(locale: Locale, value: string): string {
   };
   const normalized = value.trim().replaceAll("_", " ");
   if (locale === "en") return english[value] ?? normalized;
+  const headlineTone = normalized.match(/^(.*?)\s*—\s*(positive headline tone|negative headline tone|direction not stated)$/i);
+  if (headlineTone) {
+    const suffix: Record<string, string> = { "positive headline tone": "tono positivo del titular", "negative headline tone": "tono negativo del titular", "direction not stated": "dirección sin especificar" };
+    return `${eventTypeText(locale, headlineTone[1]!)} · ${suffix[headlineTone[2]!.toLowerCase()]}`;
+  }
   return (MECHANISM_ES as Record<string, string>)[value] ?? spanish[normalized.toLocaleLowerCase("en-US")] ?? normalized;
 }
 export function horizonLabel(locale: Locale, horizon: Horizon): string {

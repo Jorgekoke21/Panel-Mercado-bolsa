@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { PerformanceBadge } from "@/components/market/performance-badge";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
@@ -8,7 +7,7 @@ import type { Claim, EvidenceItem } from "@/intelligence/evidence";
 import type { MoveExplanation } from "@/intelligence/explain-move";
 import type { MovePanelData } from "@/intelligence/move-panel-data";
 import { cn } from "@/lib/cn";
-import { eventPath } from "@/lib/event-routes";
+import { EventLink } from "@/components/news/event-link";
 import { ClaimKindBadge } from "./primitives";
 import { useI18n } from "@/i18n/provider";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -84,7 +83,7 @@ export function MovePanel({ move, title }: { move: MovePanelData; title?: string
             {move.catalysts.map((c) => (
               <li key={c.eventId} className="flex flex-wrap items-center gap-1.5 text-2xs">
                 <Badge variant={c.relation === "Likely related" ? "accent" : "neutral"}>{locale === "es" ? (c.relation === "Likely related" ? "Probablemente relacionado" : "Posiblemente relacionado") : c.relation}</Badge>
-                {c.filing ? <span className="text-fg-secondary">{c.title}</span> : <Link href={eventPath(c.eventId)} className="text-fg-secondary hover:text-link">{c.title}</Link>}
+                {c.filing ? <span className="text-fg-secondary">{c.title}</span> : <EventLink eventId={c.eventId} className="text-fg-secondary hover:text-link">{c.title}</EventLink>}
                 <span className="text-[10px] text-fg-muted">{locale === "es" ? `Evento ${c.scope === "company" ? "de empresa" : c.scope === "industry" ? "de industria" : c.scope === "sector" ? "de sector" : "de mercado"} dentro del periodo analizado.` : c.reason}</span>
               </li>
             ))}

@@ -165,6 +165,13 @@ export class SupabaseNewsRepository implements NewsRepository {
     return this.hydrate(out.slice(0, query.limit ?? 50));
   }
 
+  async eventUpdates(ids: readonly string[]) {
+    if (!ids.length) return [];
+    const { data, error } = await this.db.from("news_events").select("id,last_seen_at,article_count").in("id", [...ids]).neq("fingerprint", "pending");
+    if (error) fail("news.eventUpdates", error);
+    return (data ?? []).map((row) => ({ id: row.id, lastSeenAt: row.last_seen_at, articleCount: row.article_count }));
+  }
+
   async getEvent(id: string): Promise<{ event: NewsEvent; sources: EventSource[] } | null> {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
     const { data, error } = await this.db.from("news_events").select(EVENT_COLUMNS).eq("id", id).neq("fingerprint", "pending").maybeSingle();

@@ -11,6 +11,11 @@ export const COMMODITY_CATALOG: readonly Commodity[] = [
   { slug: "lithium", canonicalSymbol: "LITHIUM", family: "strategic", nodes: ["commodity:lithium"] },
 ];
 export const WORLD_BANK_WORKBOOK = "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx";
+export function commodityPublicationUrl(instrument: CommodityInstrument): string {
+  if (instrument.provider === "world-bank") return "https://www.worldbank.org/en/research/commodity-markets";
+  if (instrument.provider === "eia") return instrument.sourceUrl.toLowerCase().replace("/hist_xls/", "/hist/").replace(/\.xls$/, ".htm");
+  return instrument.sourceUrl;
+}
 const eia = (slug: string, symbol: string, name: string, region: string, priceUnit: CommodityInstrument["priceUnit"], section: string): CommodityInstrument => ({
   id: `eia-${slug}`, commoditySlug: slug, provider: "eia", providerSymbol: symbol, name, region, priceUnit,
   instrumentType: "SPOT", currency: "USD", frequency: "daily", exchange: null, contractUnit: null,

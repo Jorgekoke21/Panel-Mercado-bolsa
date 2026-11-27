@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
 import type { Metadata } from "next";
 import { SyntheticBadge } from "@/components/market/index-badge";
 import { SectorCard } from "@/components/market/sector-card";
@@ -27,6 +28,7 @@ export default async function SectorsPage({ searchParams }: PageProps<"/sectors"
         subtitle={`${data.sectors.length} ${messages.common.sectors.toLowerCase()} · ${data.universeSecurities} ${locale === "es" ? "valores en el universo de MarketRadar" : "securities in the MarketRadar universe"}`}
         actions={
           <>
+            <WatchButton target={{ kind: "view", href: "/sectors", title: messages.navigation.sectors }} />
             {taxonomy && <Badge variant="outline">{taxonomy}</Badge>}
             <SyntheticBadge methodology="cap_weight" />
             <DataProvenanceBadge provenance={data.provenance} />

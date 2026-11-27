@@ -58,7 +58,7 @@ function lineDetail(value: string, locale: "es" | "en"): string {
  * Rendimiento relativo rebased (base 100 al inicio del periodo). Las líneas de grupo son índices
  * SINTÉTICOS de MarketRadar (no oficiales). El usuario elige periodo y metodología (cap / equal weight).
  */
-export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel }: { lines: ComparisonLine[]; defaultRange?: ChartRange; ariaLabel: string }) {
+export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel, compact = false }: { lines: ComparisonLine[]; defaultRange?: ChartRange; ariaLabel: string; compact?: boolean }) {
   const { locale } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -100,7 +100,7 @@ export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel
         lineWidth: i === 0 ? 3 : 2,
         priceLineVisible: false,
         lastValueVisible: true,
-        title: lines[i] ? lineLabel(lines[i].label, locale) : "",
+        title: !compact && lines[i] ? lineLabel(lines[i].label, locale) : "",
       });
       series.setData(points.map((p) => ({ time: p.time as Time, value: Math.round(p.value * 100) / 100 })));
     });
@@ -109,7 +109,7 @@ export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel
       chart.remove();
       chartRef.current = null;
     };
-  }, [rebased, lines, locale, hidden, logarithmic]);
+  }, [rebased, lines, locale, hidden, logarithmic, compact]);
 
   const button = (active: boolean) =>
     segmentItemClass(active);
@@ -117,9 +117,9 @@ export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label={locale === "es" ? "Escala de comparación" : "Comparison scale"} className={segmentGroupClass}>
+        {!compact && <div role="group" aria-label={locale === "es" ? "Escala de comparación" : "Comparison scale"} className={segmentGroupClass}>
           {(["auto", "linear", "log"] as const).map((value) => <button key={value} type="button" aria-pressed={scale === value} onClick={() => setScale(value)} className={button(scale === value)}>{value === "auto" ? "Auto" : value === "log" ? "Log" : (locale === "es" ? "Lineal" : "Linear")}</button>)}
-        </div>
+        </div>}
         <div role="group" aria-label={locale === "es" ? "Periodo de comparación" : "Comparison period"} className={cn(segmentGroupClass, "flex-wrap")}>
           {CHART_RANGES.map((r) => (
             <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)} className={button(r === range)}>
@@ -138,7 +138,14 @@ export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel
           </div>
         )}
       </div>
-      <p className="text-xs text-fg-muted">{logarithmic ? (locale === "es" ? "Escala logarítmica" : "Log scale") : (locale === "es" ? "Escala lineal" : "Linear scale")} {lastDate && `· ${locale === "es" ? "Hasta" : "Through"} ${formatDate(lastDate, locale)}`}</p>
+      <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-fg-muted">
+        <p>{logarithmic ? (locale === "es" ? "Escala logarítmica" : "Log scale") : (locale === "es" ? "Escala lineal" : "Linear scale")} {lastDate && `· ${locale === "es" ? "Hasta" : "Through"} ${formatDate(lastDate, locale)}`}</p>
+        {compact && <select aria-label={locale === "es" ? "Escala de comparación" : "Comparison scale"} value={scale} onChange={(event) => setScale(event.currentTarget.value as typeof scale)} className="rounded-ctl border border-border-strong bg-surface px-1.5 py-0.5 text-xs">
+          <option value="auto">{locale === "es" ? "Escala automática" : "Auto scale"}</option>
+          <option value="linear">{locale === "es" ? "Escala lineal" : "Linear scale"}</option>
+          <option value="log">{locale === "es" ? "Escala logarítmica" : "Log scale"}</option>
+        </select>}
+      </div>
       <div ref={containerRef} role="img" aria-label={`${ariaLabel} · ${locale === "es" ? "rebasado a 100 al inicio de" : "rebased to 100 at the start of"} ${range}`} className="mr-data h-64 w-full overflow-hidden rounded-ctl border-2 border-border-brand bg-chart-bg" />
       <table className="w-full text-2xs">
         <tbody>
@@ -153,7 +160,7 @@ export function RelativePerformanceChart({ lines, defaultRange = "1Y", ariaLabel
                   <span aria-hidden className={cn("mr-1.5 inline-block h-2 w-2 rounded-full ring-1 ring-border-brand", DOT_CLASSES[i % DOT_CLASSES.length])} />
                   <button type="button" aria-pressed={!hidden.has(l.id)} aria-label={`${locale === "es" ? "Mostrar serie" : "Show series"}: ${lineLabel(l.label, locale)}`} className={cn("text-left text-fg hover:underline", hidden.has(l.id) && "line-through opacity-50")} onClick={() => setHidden((current) => { const next = new Set(current); if (next.has(l.id)) next.delete(l.id); else if (next.size < lines.length - 1) next.add(l.id); return next; })}>{lineLabel(l.label, locale)}</button>
                   <span className="ml-1.5 text-fg-muted">
-                    <span className={method === "cap" && !l.single && !l.cap ? undefined : "hidden sm:inline"}>
+                    <span className={method === "cap" && !l.single && !l.cap ? undefined : compact ? "sr-only" : "hidden sm:inline"}>
                       {lineDetail(l.detail, locale)}{m && ` · ${m}`}{cov && " · "}
                     </span>
                     {cov && `${cov[0]}/${cov[1]} ${locale === "es" ? "miembros" : "members"}`}

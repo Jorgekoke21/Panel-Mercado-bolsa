@@ -1,4 +1,8 @@
 import type { Locale } from "./messages";
+import { COUNTRIES } from "@/knowledge/countries";
+
+const regionNames = new Intl.DisplayNames(["es"], { type: "region" });
+const countryNames = new Map(COUNTRIES.map((country) => [country.name.toLowerCase(), regionNames.of(country.code) ?? country.name]));
 
 const ES_LABELS: Record<string, string> = {
   "Information Technology": "Tecnologías de la información",
@@ -59,6 +63,17 @@ const ES_LABELS: Record<string, string> = {
   sector: "sector",
   // MarketRadar graph concepts, commodities and regions shown alongside classifications.
   "AI demand": "Demanda de IA",
+  "Geopolitical risk": "Riesgo geopolítico",
+  "Iron ore": "Mineral de hierro",
+  "Coal": "Carbón",
+  "Aluminum": "Aluminio",
+  "Nickel": "Níquel",
+  "Grains (wheat, corn, soybeans)": "Cereales (trigo, maíz y soja)",
+  "Credit spreads": "Diferenciales de crédito",
+  "Labor market": "Mercado laboral",
+  "Export controls": "Controles de exportación",
+  "Shipping costs": "Costes de transporte marítimo",
+  "Defense spending": "Gasto en defensa",
   "Artificial intelligence": "Inteligencia artificial",
   "GPUs": "GPU",
   "GPU": "GPU",
@@ -113,6 +128,10 @@ const ES_LABELS: Record<string, string> = {
   "Consumer Staples Merchandise Retail": "Comercio minorista de productos de consumo básico",
   "Construction Machinery & Heavy Transportation Equipment": "Maquinaria de construcción y equipos de transporte pesado",
   "Integrated Oil & Gas": "Petróleo y gas integrados",
+  "Energy Equipment & Services": "Equipos y servicios energéticos",
+  "Oil & Gas Equipment & Services": "Equipos y servicios para petróleo y gas",
+  "Oil & Gas Refining & Marketing": "Refino y comercialización de petróleo y gas",
+  "Oil & Gas Storage & Transportation": "Almacenamiento y transporte de petróleo y gas",
   "IT Consulting & Other Services": "Consultoría de TI y otros servicios",
   "Electrical Components & Equipment": "Componentes y equipos eléctricos",
   "Integrated Telecommunication Services": "Servicios integrados de telecomunicaciones",
@@ -143,7 +162,7 @@ const ES_LABELS: Record<string, string> = {
 
 export function classificationLabel(locale: Locale, label: string): string {
   if (locale === "en") return label;
-  return ES_LABELS[label] ?? Object.entries(ES_LABELS).find(([key]) => key.toLocaleLowerCase("en-US") === label.trim().toLocaleLowerCase("en-US"))?.[1] ?? label;
+  return ES_LABELS[label] ?? Object.entries(ES_LABELS).find(([key]) => key.toLocaleLowerCase("en-US") === label.trim().toLocaleLowerCase("en-US"))?.[1] ?? countryNames.get(label.trim().toLowerCase()) ?? label;
 }
 
 export function marketDetailLabel(locale: Locale, label: string): string {

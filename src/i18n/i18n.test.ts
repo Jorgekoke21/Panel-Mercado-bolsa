@@ -4,6 +4,12 @@ import { enumLabel, getMessages, normalizeLocale } from "./messages";
 import { eventSummary, impactSummary } from "./templates";
 
 describe("locale catalog and domain labels", () => {
+  it("localizes world topic names while preserving the English selection", () => {
+    expect(classificationLabel("es", "Spain")).toBe("España");
+    expect(classificationLabel("es", "Geopolitical risk")).toBe("Riesgo geopolítico");
+    expect(classificationLabel("es", "Iron ore")).toBe("Mineral de hierro");
+    expect(classificationLabel("en", "Spain")).toBe("Spain");
+  });
   it("defaults safely to Spanish and falls back for unsupported locale values", () => {
     expect(normalizeLocale(undefined)).toBe("es");
     expect(normalizeLocale("fr")).toBe("es");

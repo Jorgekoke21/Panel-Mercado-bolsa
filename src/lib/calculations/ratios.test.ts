@@ -62,6 +62,13 @@ describe("ratios from SEC filings (AAPL)", () => {
       expect(byId(r, id)).toMatchObject({ status: "unverified", value: null });
     }
   });
+
+  it("does not combine cash flow and capex from different twelve-month windows", () => {
+    const mismatched = values.filter((value) => !(value.lineItem === "capital_expenditure" && value.periodType === "quarterly" && value.fiscalPeriodEnd === "2026-06-27"));
+    const result = computeRatios({ template: "general", statements: mismatched, origins: ["reported", "derived"], price: { value: 250, date: "2026-09-28" }, marketCap: verified(3.7e12), dividendsTtmPerShare: null });
+    expect(byId(result, "fcf_yield")).toMatchObject({ status: "missing", value: null });
+    expect(byId(result, "pe")).toMatchObject({ status: "ok", asOfPeriodEnd: "2026-06-27" });
+  });
 });
 
 describe("ratios: industry templates and edge cases", () => {

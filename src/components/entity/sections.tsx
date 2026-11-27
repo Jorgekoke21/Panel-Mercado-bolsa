@@ -1,7 +1,9 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
+import { eventWatch } from "@/lib/watchlist";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DetailDisclosure } from "@/components/entity/detail-disclosure";
-import { eventPath } from "@/lib/event-routes";
+import { EventLink } from "@/components/news/event-link";
 import { ChannelTag, ClaimKindBadge, DirectionMark, TimeAgo } from "@/components/news/primitives";
 import { Badge } from "@/components/ui/badge";
 import type { EventCardVM, ImpactVM } from "@/services/news";
@@ -122,9 +124,9 @@ export function WorldContextSection({ kind, name, impacts, locale = DEFAULT_LOCA
                   {mechanismLabel(locale, impact.mechanism)} · {horizonLabel(locale, impact.horizon)} · {messages.intelligence.confidence} {Math.round(impact.confidence * 100)}
                 </span>
               </div>
-              <Link href={eventPath(event.id)} className="mt-2 inline-block text-xs font-semibold text-link hover:underline">
+              <EventLink eventId={event.id} className="mt-2 inline-block text-xs font-semibold text-link hover:underline">
                 {locale === "es" ? "Analizar evento →" : "Explore event →"}
-              </Link>
+              </EventLink>
               </details>
             </li>
           ))}
@@ -155,9 +157,12 @@ export function NewsSection({ name, events, href, locale = DEFAULT_LOCALE }: { n
         <ul className="divide-y divide-border">
           {events.slice(0, href ? 3 : events.length).map((event) => (
             <li key={event.id} className="flex min-w-0 flex-col gap-1 px-3 py-2.5">
-              <Link href={eventPath(event.id)} className="text-sm leading-snug font-semibold text-fg hover:text-link hover:underline">
-                {event.headline?.language === locale ? event.headline.title : event.title}
-              </Link>
+              <div className="flex min-w-0 items-start justify-between gap-1">
+                <EventLink eventId={event.id} className="min-w-0 break-words text-sm leading-snug font-semibold text-fg hover:text-link hover:underline">
+                  {event.headline?.language === locale ? event.headline.title : event.title}
+                </EventLink>
+                <WatchButton target={eventWatch(event, event.headline?.language === locale ? event.headline.title : event.title)} compact />
+              </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
                 <ClaimKindBadge kind={event.official ? "FACT" : "SOURCE_CLAIM"} />
                 {event.source && <span>{event.source}</span>}

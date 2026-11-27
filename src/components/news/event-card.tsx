@@ -1,5 +1,7 @@
 "use client";
 
+import { WatchButton } from "@/components/watchlist/watch-button";
+import { eventWatch } from "@/lib/watchlist";
 import Link from "next/link";
 import { PerformanceBadge } from "@/components/market/performance-badge";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +12,7 @@ import { useI18n } from "@/i18n/provider";
 import { eventFamilyLabel, eventTypeLabel, eventTypeText, horizonLabel } from "@/i18n/domain";
 import { eventSummary, impactSummary } from "@/i18n/templates";
 import { classificationLabel } from "@/i18n/classification";
-import { eventPath } from "@/lib/event-routes";
+import { EventLink } from "@/components/news/event-link";
 import { formatDate } from "@/lib/format";
 
 function ChipRow({ label, chips, max = 6, ticker }: { label: string; chips: NodeChip[]; max?: number; ticker?: (c: NodeChip) => string | undefined }) {
@@ -54,9 +56,10 @@ export function EventCard({ event, now, compact = false, tickerOf }: { event: Ev
           <ConfidenceMeter confidence={event.confidence} />
         </span>
       </header>
-      <Link href={eventPath(event.id)} className="font-display text-[15px] leading-snug font-bold text-fg hover:text-link">
-        {displayTitle}
-      </Link>
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <EventLink eventId={event.id} className="min-w-0 break-words font-display text-[15px] leading-snug font-bold text-fg hover:text-link">{displayTitle}</EventLink>
+        <WatchButton target={eventWatch(event, displayTitle)} compact />
+      </div>
       {!compact && <p className="line-clamp-2 text-[12.5px] text-fg-secondary">{summary}</p>}
       {translated ? (
         <details className="text-[9px] text-fg-muted">

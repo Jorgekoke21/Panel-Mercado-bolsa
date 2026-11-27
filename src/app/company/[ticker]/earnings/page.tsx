@@ -1,3 +1,6 @@
+import { EarningsReading } from "@/components/company/earnings-reading";
+import { ScenarioCalculator } from "@/components/company/scenario-calculator";
+import { verifiedCompanyRelease } from "@/intelligence/verified-company-releases";
 import { SecSourceBadge, SecSourceNote } from "@/components/market/sec-source-note";
 import { StatementCellView } from "@/components/market/statement-table";
 import { EmptyState } from "@/components/states/empty-state";
@@ -28,9 +31,12 @@ export default async function CompanyEarningsPage({ params }: PageProps<"/compan
     );
   }
 
+  const release = verifiedCompanyRelease(data.profile.cik, data.latestRelease);
   return (
     <div className="flex flex-col gap-2">
-      {data.latestUnmatchedRelease && <Panel title={locale === "es" ? "Comunicado de resultados más reciente" : "Most recent earnings release"} actions={<SecSourceBadge profile={data.profile} locale={locale} />}>
+      <EarningsReading data={data} locale={locale} currency={header.security.currency} />
+      {release && <ScenarioCalculator locale={locale} currency={header.security.currency} mode="margin" base={{ first: release.revenue, second: release.operatingMargin }} baselineLabel={locale === "es" ? "Base publicada · T4 FY2026" : "Reported baseline · Q4 FY2026"} />}
+      {data.latestUnmatchedRelease && !release && <Panel title={locale === "es" ? "Comunicado de resultados más reciente" : "Most recent earnings release"} actions={<SecSourceBadge profile={data.profile} locale={locale} />}>
         <div className="flex flex-wrap items-baseline gap-2 px-3 py-2 text-sm">
           <a href={filingIndexUrl(data.profile.cik, data.latestUnmatchedRelease.accessionNumber)} target="_blank" rel="noopener noreferrer" className="font-semibold text-link hover:underline">
             8-K · 2.02 · {formatDate(data.latestUnmatchedRelease.filingDate, locale)} ↗
@@ -44,11 +50,11 @@ export default async function CompanyEarningsPage({ params }: PageProps<"/compan
             <tr>
               <Th>{messages.company.quarter}</Th>
               <Th>{messages.company.periodEnd}</Th>
-              <Th title="Earnings-release filing (Form 8-K item 2.02) and its EDGAR acceptance time. The press release itself may have been published earlier.">8-K 2.02 filed</Th>
+              <Th title="Earnings-release filing (Form 8-K item 2.02) and its EDGAR acceptance time. The press release itself may have been published earlier.">{locale === "es" ? "Publicación 8-K" : "8-K filing"}</Th>
               <Th numeric>{messages.company.revenue}</Th>
-              <Th numeric title={locale === "es" ? "Ingresos frente al mismo trimestre fiscal del año anterior (calculado)" : "Revenue vs the same fiscal quarter a year earlier (calculated)"}>Rev. YoY</Th>
+              <Th numeric title={locale === "es" ? "Ingresos frente al mismo trimestre fiscal del año anterior (calculado)" : "Revenue vs the same fiscal quarter a year earlier (calculated)"}>{locale === "es" ? "Ingresos interanual" : "Revenue YoY"}</Th>
               <Th numeric>{messages.company.netIncome}</Th>
-              <Th numeric title="Diluted EPS as reported (GAAP). Not the adjusted EPS analysts compare against.">EPS (diluted, GAAP)</Th>
+              <Th numeric title="Diluted EPS as reported (GAAP). Not the adjusted EPS analysts compare against.">{locale === "es" ? "BPA diluido GAAP" : "GAAP diluted EPS"}</Th>
             </tr>
           </THead>
           <tbody>

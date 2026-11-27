@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IndexKindBadge } from "@/components/market/index-badge";
@@ -19,7 +20,7 @@ export default async function MarketsPage() {
   const methodLabels = locale === "es" ? { provider: "Metodología del proveedor", equal_weight: "Ponderación igual", cap_weight: "Ponderación por capitalización" } : METHODOLOGY_LABELS;
   return (
     <div className="flex flex-col gap-3 p-3 lg:p-4">
-      <Panel title={messages.navigation.markets} subtitle={locale === "es" ? "Índices oficiales e índices sintéticos de MarketRadar" : "Official indices and MarketRadar synthetic indices"}>
+      <Panel title={messages.navigation.markets} actions={<WatchButton target={{ kind: "view", href: "/markets", title: messages.navigation.markets }} />} subtitle={locale === "es" ? "Índices oficiales e índices sintéticos de MarketRadar" : "Official indices and MarketRadar synthetic indices"}>
         <Table caption={locale === "es" ? "Índices de mercado" : "Market indices"}>
           <THead>
             <tr>

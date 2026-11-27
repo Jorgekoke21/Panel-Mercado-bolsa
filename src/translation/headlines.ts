@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Locale } from "@/i18n/messages";
+import { financialTranslationOutput } from "./financial-language";
 
 export interface HeadlineInput {
   id: string;
@@ -58,7 +59,7 @@ export async function localizeHeadlines<T extends HeadlineInput>(
   targetLocale: Locale,
   provider: TranslationProvider | null,
   cache: TranslationCache | null,
-  options: { cacheOnly?: boolean } = {},
+  options: { cacheOnly?: boolean; requireCacheWrite?: boolean } = {},
 ): Promise<(T & { headline: DisplayHeadline })[]> {
   const result = items.map((item) => ({
     ...item,
@@ -94,7 +95,10 @@ export async function localizeHeadlines<T extends HeadlineInput>(
 
   const missing = new Map<string, typeof pending extends Map<string, infer V> ? V : never>();
   for (const [key, entry] of pending) {
-    const translated = cached.get(key)?.trim();
+    const cachedTitle = cached.get(key)?.trim();
+    const translated = cachedTitle && provider.id === "libretranslate"
+      ? financialTranslationOutput(cachedTitle, entry.item.title, entry.sourceLanguage, targetLocale)
+      : cachedTitle;
     if (translated) {
       for (const index of entry.indices) result[index]!.headline = { title: translated, language: targetLocale, status: "translated", provider: provider.id };
     } else missing.set(key, entry);
@@ -109,7 +113,6 @@ export async function localizeHeadlines<T extends HeadlineInput>(
     groups.set(entry.sourceLanguage, group);
   }
 
-  const written: HeadlineTranslation[] = [];
   const failedSources = new Set<string>();
   const batches = [...groups.entries()].flatMap(([sourceLanguage, entries]) => {
     const chunks = [];
@@ -119,6 +122,7 @@ export async function localizeHeadlines<T extends HeadlineInput>(
   });
   // Two local model requests at a time keep first-page latency bounded without overwhelming the CPU.
   for (let start = 0; start < batches.length; start += 2) {
+    const written: HeadlineTranslation[] = [];
     await Promise.all(batches.slice(start, start + 2).map(async ({ sourceLanguage, entries }) => {
       if (failedSources.has(sourceLanguage)) return;
       try {
@@ -136,12 +140,14 @@ export async function localizeHeadlines<T extends HeadlineInput>(
         console.warn(`[headlines] ${provider.id} ${sourceLanguage}→${targetLocale} failed`, error);
       }
     }));
-  }
-  if (cache && written.length > 0) {
-    try {
-      await cache.putMany(written);
-    } catch (error) {
-      console.warn("[headlines] cache write failed", error);
+    // Checkpoint each wave so a later interruption preserves completed work.
+    if (cache && written.length > 0) {
+      try {
+        await cache.putMany(written);
+      } catch (error) {
+        if (options.requireCacheWrite) throw error;
+        console.warn("[headlines] cache write failed", error);
+      }
     }
   }
   return result;

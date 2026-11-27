@@ -107,7 +107,7 @@ export async function getFinancialsView(repos: Repositories, security: SecurityS
   ]);
   const periodType = view === "annual" ? "annual" : "quarterly";
   const inView = values.filter((v) => v.periodType === periodType);
-  const ends = [...new Set(inView.filter((v) => v.value !== null && v.origin !== "calculated").map((v) => v.fiscalPeriodEnd))].sort().slice(view === "annual" ? -6 : -8);
+  const ends = [...new Set(inView.filter((v) => v.value !== null && v.origin !== "calculated").map((v) => v.fiscalPeriodEnd))].sort().slice(view === "annual" ? -6 : -8).reverse();
   const meta = new Map(inView.map((v) => [v.fiscalPeriodEnd, v]));
   const columns: StatementColumn[] = ends.map((end) => {
     const m = meta.get(end);
@@ -147,7 +147,7 @@ export async function getFinancialsView(repos: Repositories, security: SecurityS
       const num = pick(item, end);
       const rev = pick("revenue", end);
       if (covByItem.get(item)?.status === "not_applicable") return { state: "not_applicable", value: null, origin: null, notes: ["Not applicable for this industry template"], accessionNumber: null };
-      if (!num?.value || !rev?.value || rev.value <= 0) return { state: "missing", value: null, origin: null, notes: ["Needs both the numerator and revenue for this period"], accessionNumber: null };
+      if (num?.value == null || rev?.value == null || rev.value <= 0) return { state: "missing", value: null, origin: null, notes: ["Needs both the numerator and revenue for this period"], accessionNumber: null };
       return { state: "value", value: num.value / rev.value, origin: "calculated", notes: [`Calculated by MarketRadar: ${label.toLowerCase()} = ${lineItemDefinition(item).label} / revenue`], accessionNumber: null };
     }),
   });
@@ -162,7 +162,7 @@ export async function getFinancialsView(repos: Repositories, security: SecurityS
     columns,
     sections,
     coverage,
-    latestFiling: filings.find((f) => f.form.startsWith("10-")) ?? null,
+    latestFiling: filings.find((f) => f.reportDate === ends[0] && (view === "annual" ? /^10-K(?:\/A)?$/.test(f.form) : /^10-[QK](?:\/A)?$/.test(f.form))) ?? null,
     counts: {
       reported: values.filter((v) => v.origin === "reported").length,
       derived: values.filter((v) => v.origin === "derived").length,
@@ -221,6 +221,7 @@ export interface EarningsRow {
 export interface EarningsView {
   profile: IssuerFilingProfile;
   rows: EarningsRow[];
+  latestRelease: FilingRecord | null;
   latestUnmatchedRelease: FilingRecord | null;
 }
 
@@ -242,8 +243,7 @@ export async function getEarningsView(repos: Repositories, security: SecuritySum
   const rows = ends.map((end): EarningsRow => {
     const m = quarterly.find((v) => v.fiscalPeriodEnd === end);
     // Publicación = 8-K 2.02 presentado entre 0 y 100 días después del cierre (el más cercano).
-    const release =
-      releases
+    const release = releases.find((r) => r.reportDate === end) ?? releases.filter((r) => !r.reportDate || !allEnds.includes(r.reportDate))
         .filter((r) => {
           const d = (Date.parse(r.filingDate) - Date.parse(end)) / 86_400_000;
           return d >= 0 && d <= 100;
@@ -251,7 +251,9 @@ export async function getEarningsView(repos: Repositories, security: SecuritySum
         .sort((a, b) => a.filingDate.localeCompare(b.filingDate))[0] ?? null;
     const rev = get("revenue", end);
     // Mismo trimestre del año fiscal anterior (~52 semanas antes).
-    const prevEnd = allEnds.find((e) => Math.abs((Date.parse(end) - Date.parse(e)) / 86_400_000 - 364) <= 10);
+    const prevEnd = m?.fiscalQuarter && m.fiscalYear
+      ? quarterly.find((v) => v.fiscalYear === m.fiscalYear! - 1 && v.fiscalQuarter === m.fiscalQuarter)?.fiscalPeriodEnd
+      : allEnds.find((e) => Math.abs((Date.parse(end) - Date.parse(e)) / 86_400_000 - 364) <= 10);
     const prevRev = prevEnd ? get("revenue", prevEnd) : undefined;
     const isQ4 = m?.fiscalQuarter === 4;
     return {
@@ -261,13 +263,13 @@ export async function getEarningsView(repos: Repositories, security: SecuritySum
       revenue: cellFor(rev, covByItem.get("revenue"), isQ4, "currency"),
       netIncome: cellFor(get("net_income", end), covByItem.get("net_income"), isQ4, "currency"),
       epsDiluted: cellFor(get("eps_diluted", end), covByItem.get("eps_diluted"), isQ4, "per_share"),
-      revenueYoY: rev?.value && prevRev?.value && prevRev.value > 0 ? rev.value / prevRev.value - 1 : null,
+      revenueYoY: rev?.value != null && prevRev?.value != null && prevRev.value > 0 ? rev.value / prevRev.value - 1 : null,
     };
   });
   const latestRelease = [...releases].sort((a, b) => b.filingDate.localeCompare(a.filingDate))[0];
   const latestUnmatchedRelease = latestRelease && !rows.some((row) => row.release?.accessionNumber === latestRelease.accessionNumber)
     ? latestRelease : null;
-  return { profile, rows, latestUnmatchedRelease };
+  return { profile, rows, latestUnmatchedRelease, latestRelease: latestRelease ?? null };
 }
 
 // --- Technical ------------------------------------------------------------------------------------------------

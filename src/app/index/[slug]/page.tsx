@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -63,6 +64,7 @@ export default async function IndexPage({ params, searchParams }: PageProps<"/in
       <EntityHeader
         locale={locale}
         title={index.name}
+        actions={<WatchButton target={{ kind: "market", href: indexPath(index.slug), title: index.name, detail: index.code }} />}
         code={index.code}
         badges={<IndexKindBadge kind={index.kind} />}
         meta={

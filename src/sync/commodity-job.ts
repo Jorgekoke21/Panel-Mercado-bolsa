@@ -18,6 +18,7 @@ export async function syncCommodities(store: CommoditySyncStore, adapters: reado
       const overlap = cursor ? new Date(Date.parse(cursor) - 90 * 86400000).toISOString().slice(0, 10) : options.since;
       const fresh = await adapter.history(instrument, overlap > options.since ? overlap : options.since);
       validateCommoditySeries(fresh, instrument);
+      if (cursor && fresh.provenance.asOf < cursor) throw new Error(`Provider returned an older edition (${fresh.provenance.asOf}; stored observation: ${cursor})`);
       const merged = new Map((previous?.observations ?? []).filter((b) => b.date >= options.since).map((b) => [b.date, b]));
       fresh.observations.forEach((b) => merged.set(b.date, b));
       const observations = [...merged.values()].sort((a, b) => a.date.localeCompare(b.date));

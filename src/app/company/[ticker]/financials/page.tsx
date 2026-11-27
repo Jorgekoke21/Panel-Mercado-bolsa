@@ -1,3 +1,6 @@
+import { FinancialReading } from "@/components/company/financial-reading";
+import { ScenarioCalculator } from "@/components/company/scenario-calculator";
+import { statementPoint } from "@/intelligence/company-reading";
 import Link from "next/link";
 import { SecSourceBadge, SecSourceNote } from "@/components/market/sec-source-note";
 import { StatementTable } from "@/components/market/statement-table";
@@ -41,11 +44,15 @@ export default async function CompanyFinancialsPage({ params, searchParams }: Pa
   const basePath = companyPath(header.security.ticker, "financials");
   const notAvailable = data.coverage.filter((c) => c.status !== "available");
 
+  const revenue = statementPoint(data, "revenue");
+  const operatingMargin = statementPoint(data, "operating_margin");
   return (
     <div className="flex flex-col gap-2">
+      <FinancialReading data={data} locale={locale} currency={header.security.currency} />
+      {data.profile.industryTemplate === "general" && revenue != null && operatingMargin != null && <ScenarioCalculator key={view} locale={locale} currency={header.security.currency} mode="margin" base={{ first: revenue, second: operatingMargin }} baselineLabel={data.columns[0]?.label ?? "SEC EDGAR"} />}
       <Panel
         title={locale === "es" ? "Estados financieros" : "Financial statements"}
-        subtitle={`${data.view === "annual" ? messages.company.annual : messages.company.quarterly} · USD`}
+        subtitle={`${data.view === "annual" ? messages.company.annual : messages.company.quarterly} · ${header.security.currency}`}
         actions={
           <>
             <nav aria-label={locale === "es" ? "Tipo de periodo" : "Period type"} className={segmentGroupClass}>

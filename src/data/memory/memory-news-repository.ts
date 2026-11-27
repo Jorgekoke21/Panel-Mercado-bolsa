@@ -36,6 +36,11 @@ export class MemoryNewsRepository implements NewsRepository {
     return event ? { event, sources: this.sources.get(id) ?? [] } : null;
   }
 
+  async eventUpdates(ids: readonly string[]) {
+    const requested = new Set(ids);
+    return this.events.filter((event) => requested.has(event.id)).map(({ id, lastSeenAt, articleCount }) => ({ id, lastSeenAt, articleCount }));
+  }
+
   async listSourceStatus(): Promise<SourceStatus[]> {
     return this.status;
   }

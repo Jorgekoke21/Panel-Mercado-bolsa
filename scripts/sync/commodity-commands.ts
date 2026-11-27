@@ -15,6 +15,7 @@ export async function runCommodityCommand(command: string, args: string[], deps:
       return { commodity: r.commodity.slug, instrument: i?.name ?? null, instrumentType: i?.instrumentType ?? null,
         provider: i?.provider ?? null, symbol: i?.providerSymbol ?? null, currency: i?.currency ?? null, unit: i?.priceUnit ?? null,
         frequency: i?.frequency ?? null, historyFrom: r.series?.observations[0]?.date ?? null, latestSession: m.asOf,
+        latestValue: m.close, downloadedAt: r.series?.retrievedAt ?? null,
         observations: r.series?.observations.length ?? 0, ohlc: r.series?.observations.some((b) => b.open !== null) ?? false,
         volume: r.series?.observations.some((b) => b.volume !== null) ?? false, return1D: m.returns["1D"], return1M: m.returns["1M"], return1Y: m.returns["1Y"], rsi: m.rsi, atr: m.atr,
         high52w: m.high52w, low52w: m.low52w, license: i?.licenseClass ?? null, dataStatus: r.status,

@@ -6,7 +6,7 @@
 
 ## Variables de Vercel
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable) y `HEADLINE_TRANSLATION_MODE=cache-only`.
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable), `HEADLINE_TRANSLATION_MODE=cache-only`, `HEADLINE_TRANSLATION_PROVIDER=libretranslate` y `HEADLINE_TRANSLATION_VERSION=libretranslate-1.9.6-argos-finance-2`.
 La web lee mediante RLS. No necesita claves de escritura, Alpaca ni Ollama.
 
 ## Actualizaciones
@@ -16,9 +16,9 @@ Usa Alpaca Basic, SEC y las fuentes gratuitas de noticias. No recibe EODHD ni Op
 Las credenciales están en los secretos `MARKETRADAR_*` del repositorio, nunca en código ni en Vercel.
 GitHub puede retrasar las ejecuciones programadas y desactivarlas tras 60 días sin actividad del repositorio.
 
-El mismo proceso traduce titulares pendientes con TranslateGemma 4B en un runner temporal. Reutiliza el modelo en caché y procesa hasta 24 titulares por idioma y ejecución.
-Hasta que una traducción esté disponible, la web muestra el titular original. Un fallo de traducción conserva las noticias y las traducciones existentes.
-La traducción local continúa usando Ollama con su configuración habitual.
+El workflow `sync-translations.yml` se ejecuta después de una ingesta de noticias satisfactoria en `main`, cada hora como recuperación y manualmente. Arranca LibreTranslate mediante `compose.translation.yaml` y procesa hasta 1000 títulos pendientes por idioma. Incluye los titulares de eventos y de sus fuentes, pagina todos los eventos almacenados y prioriza los actualizados recientemente. Cada lote completado queda guardado, y los fallos al escribir provocan una ejecución fallida. El resumen de Actions muestra los guardados y los pendientes.
+
+La web y el workflow deben compartir proveedor y versión, ya que forman parte de la clave de caché. El cambio del titular, idioma o fuente genera una traducción nueva. Hasta que esté disponible, la web muestra el original identificado. En modo `cache-only`, una caída del traductor conserva las traducciones ya guardadas. En local, las traducciones pendientes se generan al abrir la página con LibreTranslate en `127.0.0.1:5000`.
 
 ## Límites
 

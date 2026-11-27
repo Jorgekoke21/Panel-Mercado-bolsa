@@ -40,7 +40,8 @@ export function getNewsWebContext(repos: Repositories): Promise<NewsWebContext> 
 }
 
 async function buildContext(repos: Repositories): Promise<NewsWebContext> {
-  const securities = await repos.reference.listSecurities();
+  const [securities, indices] = await Promise.all([repos.reference.listSecurities(), repos.reference.listIndices()]);
+  const indexSlugs = new Set(indices.map((index) => index.slug));
   const universe = buildUniverse(securities);
   const graph = buildRelationGraph(universe);
   const parentIndustry = new Map<string, string>();
@@ -82,7 +83,7 @@ async function buildContext(repos: Repositories): Promise<NewsWebContext> {
           return sub && ind ? subIndustryPath(ind.slug, sub.slug) : null;
         }
         case "index":
-          return indexPath(parsed.key);
+          return indexSlugs.has(parsed.key) ? indexPath(parsed.key) : `/news?node=${encodeURIComponent(node)}`;
         case "commodity":
           return commodityHref(parsed.key) ?? `/news?node=${encodeURIComponent(node)}`;
         default:

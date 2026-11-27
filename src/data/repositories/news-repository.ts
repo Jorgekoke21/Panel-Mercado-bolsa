@@ -1,5 +1,6 @@
 import type { EventSource, EventType, NewsEvent } from "@/domain/news";
 import type { NodeKey } from "@/knowledge/types";
+import type { SavedEventUpdate } from "@/lib/watchlist";
 
 /**
  * Lectura de noticias/eventos desde NUESTRA base de datos (la UI nunca habla con las fuentes).
@@ -54,6 +55,7 @@ export interface NewsRepository {
   /** Eventos relacionados con cualquiera de los nodos (entidad DIRECT/INFERRED o destino de un impacto). */
   eventsForNodes(nodes: readonly NodeKey[], query: EventQuery): Promise<NewsEvent[]>;
   getEvent(id: string): Promise<{ event: NewsEvent; sources: EventSource[] } | null>;
+  eventUpdates(ids: readonly string[]): Promise<SavedEventUpdate[]>;
   listSourceStatus(): Promise<SourceStatus[]>;
   latestRuns(limit: number): Promise<IngestRun[]>;
   getAiOutput(subject: string, task: string): Promise<StoredAiOutput | null>;

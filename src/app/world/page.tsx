@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
 import Link from "next/link";
 import { EntityHeader } from "@/components/entity/entity-header";
 import { EntityPage } from "@/components/entity/entity-page";
@@ -22,7 +23,7 @@ export default async function WorldPage() {
   ];
   return (
     <EntityPage>
-      <EntityHeader locale={locale} title={es ? "Mundo" : "World"} meta={es ? "Menciones directas en la selección de Pulso global · 7 días" : "Direct mentions in the World Pulse selection · 7 days"} />
+      <EntityHeader locale={locale} title={es ? "Mundo" : "World"} actions={<WatchButton target={{ kind: "view", href: "/world", title: es ? "Mundo" : "World" }} />} meta={es ? "Menciones directas en la selección de Pulso global · 7 días" : "Direct mentions in the World Pulse selection · 7 days"} />
       <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         {topics.map(({ label, items }) => (
           <Panel key={label} title={label}>

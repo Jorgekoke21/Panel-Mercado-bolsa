@@ -4,6 +4,7 @@ import type { Database } from "@/data/supabase/database.types";
 import type { Locale } from "@/i18n/messages";
 import type { EventCardVM } from "@/services/news";
 import { localizeHeadlines, type HeadlineTranslation, type TranslationCache, type TranslationProvider } from "./headlines";
+import { financialTranslationInput, financialTranslationOutput } from "./financial-language";
 
 const DEFAULT_LIBRE_URL = "http://127.0.0.1:5000";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -52,7 +53,7 @@ export class LibreTranslateProvider implements TranslationProvider {
     const response = await this.fetcher(new URL("/translate", this.baseUrl), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: texts, source: sourceLanguage, target: targetLocale, format: "text" }),
+      body: JSON.stringify({ q: texts.map((text) => financialTranslationInput(text, sourceLanguage, targetLocale)), source: sourceLanguage, target: targetLocale, format: "text" }),
       signal: AbortSignal.timeout(15_000),
       cache: "no-store",
     });
@@ -61,7 +62,7 @@ export class LibreTranslateProvider implements TranslationProvider {
     if (!body || typeof body !== "object" || !("translatedText" in body) || !Array.isArray(body.translatedText) || !body.translatedText.every((text) => typeof text === "string")) {
       throw new Error("LibreTranslate returned an invalid batch response");
     }
-    return body.translatedText;
+    return body.translatedText.map((text, index) => financialTranslationOutput(text, texts[index] ?? "", sourceLanguage, targetLocale));
   }
 }
 
@@ -71,7 +72,7 @@ export class SupabaseHeadlineCache implements TranslationCache {
   async getMany(keys: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();
     for (let start = 0; start < keys.length; start += 100) {
-      const { data, error } = await this.db.from("news_headline_translations").select("cache_key, translated_title").in("cache_key", keys.slice(start, start + 100));
+      const { data, error } = await this.db.from("news_headline_translations").select("cache_key, translated_title").in("cache_key", keys.slice(start, start + 100)).abortSignal(AbortSignal.timeout(5_000));
       if (error) throw new Error(`Headline cache read: ${error.message}`);
       for (const row of data ?? []) out.set(row.cache_key, row.translated_title);
     }
@@ -92,17 +93,22 @@ export class SupabaseHeadlineCache implements TranslationCache {
         provider_version: entry.providerVersion,
         translated_title: entry.translatedTitle,
       }));
-      const { error } = await this.db.from("news_headline_translations").upsert(rows, { onConflict: "cache_key" });
+      const { error } = await this.db.from("news_headline_translations").upsert(rows, { onConflict: "cache_key" }).abortSignal(AbortSignal.timeout(5_000));
       if (error) throw new Error(`Headline cache write: ${error.message}`);
     }
   }
 }
 
+export function headlineProvider(timeoutMs = 15_000): TranslationProvider | null {
+  if (process.env.HEADLINE_TRANSLATION_PROVIDER === "off") return null;
+  return process.env.HEADLINE_TRANSLATION_PROVIDER === "ollama"
+    ? new OllamaTranslateGemmaProvider(process.env.HEADLINE_TRANSLATION_MODEL || DEFAULT_OLLAMA_MODEL, process.env.HEADLINE_TRANSLATION_URL || DEFAULT_OLLAMA_URL, fetch, timeoutMs)
+    : new LibreTranslateProvider(process.env.HEADLINE_TRANSLATION_VERSION || "libretranslate-1.9.6-argos-finance-2", process.env.HEADLINE_TRANSLATION_URL || DEFAULT_LIBRE_URL);
+}
+
 function translationServices(): { provider: TranslationProvider | null; cache: TranslationCache | null } {
-  if (process.env.HEADLINE_TRANSLATION_PROVIDER === "off") return { provider: null, cache: null };
-  const provider: TranslationProvider = process.env.HEADLINE_TRANSLATION_PROVIDER === "libretranslate"
-    ? new LibreTranslateProvider(process.env.HEADLINE_TRANSLATION_VERSION || "libretranslate-1.9.6-argos-model-1", process.env.HEADLINE_TRANSLATION_URL || DEFAULT_LIBRE_URL)
-    : new OllamaTranslateGemmaProvider(process.env.HEADLINE_TRANSLATION_MODEL || DEFAULT_OLLAMA_MODEL, process.env.HEADLINE_TRANSLATION_URL || DEFAULT_OLLAMA_URL);
+  const provider = headlineProvider();
+  if (!provider) return { provider, cache: null };
   const url = process.env.SUPABASE_URL;
   const secret = process.env.HEADLINE_TRANSLATION_MODE === "cache-only"
     ? process.env.SUPABASE_ANON_KEY
@@ -118,6 +124,11 @@ export async function localizeEventCards(events: readonly EventCardVM[], locale:
   return localizeHeadlines(events, locale, provider, cache, {
     cacheOnly: process.env.HEADLINE_TRANSLATION_MODE === "cache-only",
   });
+}
+
+export async function localizeSourceTitles<T extends { title: string; language: string | null; url: string; publisher: string }>(sources: readonly T[], eventId: string, locale: Locale) {
+  const { provider, cache } = translationServices();
+  return localizeHeadlines(sources.map((source) => ({ ...source, id: eventId, originalLanguage: source.language, originalUrl: source.url, source: source.publisher })), locale, provider, cache, { cacheOnly: process.env.HEADLINE_TRANSLATION_MODE === "cache-only" });
 }
 
 export async function localizeEntityContext<T extends { events: EventCardVM[]; impacts: { event: EventCardVM }[] }>(context: T, locale: Locale): Promise<T> {

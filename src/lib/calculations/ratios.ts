@@ -48,6 +48,8 @@ export interface RatioResult {
   reason: string | null;
   /** Entradas usadas (para el tooltip de procedencia). */
   inputs: string[];
+  /** Fiscal end of the reported/derived input. Market close is tracked separately. */
+  asOfPeriodEnd?: string;
 }
 
 export interface RatioInput {
@@ -64,6 +66,7 @@ export interface RatioInput {
 }
 
 const fmtPeriod = (t: TtmValue) => `TTM to ${t.asOfPeriodEnd}`;
+const sameWindow = (a: TtmValue, b: TtmValue) => a.quarters.length === b.quarters.length && a.quarters.every((period, index) => period === b.quarters[index]);
 
 function latestValue(values: readonly FinancialStatementValue[], item: LineItemCode, origins: readonly FundamentalOrigin[], before?: string) {
   return values
@@ -75,7 +78,10 @@ function latestValue(values: readonly FinancialStatementValue[], item: LineItemC
 function ttmYearAgo(values: readonly FinancialStatementValue[], item: LineItemCode, origins: readonly FundamentalOrigin[], latest: TtmValue | null): TtmValue | null {
   if (!latest) return null;
   const cutoff = new Date(Date.parse(latest.asOfPeriodEnd) - 330 * 86_400_000).toISOString().slice(0, 10);
-  return computeTtm(values.filter((v) => v.fiscalPeriodEnd <= cutoff), item, origins);
+  const previous = computeTtm(values.filter((v) => v.fiscalPeriodEnd <= cutoff), item, origins);
+  if (!previous) return null;
+  const days = (Date.parse(latest.asOfPeriodEnd) - Date.parse(previous.asOfPeriodEnd)) / 86_400_000;
+  return days >= 350 && days <= 380 ? previous : null;
 }
 
 export function computeRatios(input: RatioInput): RatioResult[] {
@@ -124,7 +130,7 @@ export function computeRatios(input: RatioInput): RatioResult[] {
     id: RatioId,
     label: string,
     formula: string,
-    denominator: { value: number; label: string } | null,
+    denominator: { value: number; label: string; periodEnd?: string } | null,
     missingLabel: string,
     opts: { nonPositive?: string; notApplicable?: boolean; unit?: RatioUnit; invert?: boolean } = {},
   ) => {
@@ -135,16 +141,16 @@ export function computeRatios(input: RatioInput): RatioResult[] {
     if (!denominator) return push({ ...base, status: "missing", reason: missingLabel, inputs: [] });
     if (opts.nonPositive && denominator.value <= 0) return push({ ...base, status: "not_meaningful", reason: opts.nonPositive, inputs: [denominator.label] });
     const value = opts.invert ? denominator.value / (marketCap as number) : (marketCap as number) / denominator.value;
-    push({ ...base, value, inputs: [...priceInput, denominator.label] });
+    push({ ...base, value, asOfPeriodEnd: denominator.periodEnd, inputs: [...priceInput, denominator.label] });
   };
 
-  withMarketCap("pe", "P/E (TTM)", "Market cap / net income (TTM)", netIncome && { value: netIncome.value, label: `Net income ${fmtPeriod(netIncome)}` }, "Net income TTM unavailable", {
+  withMarketCap("pe", "P/E (TTM)", "Market cap / net income (TTM)", netIncome && { value: netIncome.value, label: `Net income ${fmtPeriod(netIncome)}`, periodEnd: netIncome.asOfPeriodEnd }, "Net income TTM unavailable", {
     nonPositive: "Net income is zero or negative",
   });
-  withMarketCap("ps", "P/S (TTM)", "Market cap / revenue (TTM)", revenue && { value: revenue.value, label: `Revenue ${fmtPeriod(revenue)}` }, "Revenue TTM unavailable", {
+  withMarketCap("ps", "P/S (TTM)", "Market cap / revenue (TTM)", revenue && { value: revenue.value, label: `Revenue ${fmtPeriod(revenue)}`, periodEnd: revenue.asOfPeriodEnd }, "Revenue TTM unavailable", {
     nonPositive: "Revenue is zero or negative",
   });
-  withMarketCap("pb", "P/B", "Market cap / total equity", equity ? { value: equity.value as number, label: `Equity at ${equity.fiscalPeriodEnd}` } : null, "Equity unavailable", {
+  withMarketCap("pb", "P/B", "Market cap / total equity", equity ? { value: equity.value as number, label: `Equity at ${equity.fiscalPeriodEnd}`, periodEnd: equity.fiscalPeriodEnd } : null, "Equity unavailable", {
     nonPositive: "Equity is negative or zero",
   });
 
@@ -153,23 +159,23 @@ export function computeRatios(input: RatioInput): RatioResult[] {
   let ev: number | null = null;
   if (financial) push({ ...evBase, status: "not_applicable", reason: "Debt is operating funding for banks and insurers", inputs: [] });
   else if (marketCapGate()) push({ ...evBase, ...(marketCapGate() as Pick<RatioResult, "status" | "reason">), inputs: [] });
-  else if (!debt || !cash) push({ ...evBase, status: "missing", reason: !debt ? "Total debt not reported with standard concepts" : "Cash unavailable", inputs: [] });
+  else if (!debt || !cash || debt.fiscalPeriodEnd !== cash.fiscalPeriodEnd) push({ ...evBase, status: "missing", reason: "Debt and cash are required for the same fiscal period", inputs: [] });
   else {
     ev = (marketCap as number) + (debt.value as number) - (cash.value as number);
-    push({ ...evBase, value: ev, inputs: [...priceInput, `Debt at ${debt.fiscalPeriodEnd}`, `Cash at ${cash.fiscalPeriodEnd}`] });
+    push({ ...evBase, value: ev, asOfPeriodEnd: debt.fiscalPeriodEnd, inputs: [...priceInput, `Debt at ${debt.fiscalPeriodEnd}`, `Cash at ${cash.fiscalPeriodEnd}`] });
   }
   const evResult = results.at(-1) as RatioResult;
 
-  const ebitda = operatingIncome && da ? operatingIncome.value + da.value : null;
+  const ebitda = operatingIncome && da && sameWindow(operatingIncome, da) ? operatingIncome.value + da.value : null;
   const evEbitdaBase = { id: "ev_ebitda" as const, label: "EV/EBITDA (TTM)", group: "valuation" as const, unit: "multiple" as const, formula: "EV / (operating income + D&A) (TTM)" };
   if (financial) push({ ...evEbitdaBase, status: "not_applicable", reason: "Not meaningful for banks and insurers", inputs: [] });
   else if (ev === null) push({ ...evEbitdaBase, status: evResult.status, reason: `Enterprise value unavailable: ${evResult.reason ?? "missing input"}`, inputs: [] });
-  else if (ebitda === null) push({ ...evEbitdaBase, status: "missing", reason: "Operating income or D&A TTM unavailable", inputs: [] });
+  else if (ebitda === null || evResult.asOfPeriodEnd !== operatingIncome?.asOfPeriodEnd) push({ ...evEbitdaBase, status: "missing", reason: "Enterprise value and EBITDA require a shared fiscal close", inputs: [] });
   else if (ebitda <= 0) push({ ...evEbitdaBase, status: "not_meaningful", reason: "EBITDA is zero or negative", inputs: [] });
-  else push({ ...evEbitdaBase, value: ev / ebitda, inputs: [`EBITDA ${fmtPeriod(operatingIncome as TtmValue)}`] });
+  else push({ ...evEbitdaBase, value: ev / ebitda, asOfPeriodEnd: operatingIncome?.asOfPeriodEnd, inputs: [...evResult.inputs, `EBITDA ${fmtPeriod(operatingIncome as TtmValue)}`] });
 
-  const fcf = ocf && capex ? ocf.value - capex.value : null;
-  withMarketCap("fcf_yield", "FCF yield (TTM)", "(Operating cash flow − capex) (TTM) / market cap", fcf !== null ? { value: fcf, label: `FCF ${fmtPeriod(ocf as TtmValue)}` } : null, "Operating cash flow or capex TTM unavailable", {
+  const fcf = ocf && capex && sameWindow(ocf, capex) ? ocf.value - capex.value : null;
+  withMarketCap("fcf_yield", "FCF yield (TTM)", "(Operating cash flow − capex) (TTM) / market cap", fcf !== null ? { value: fcf, label: `FCF ${fmtPeriod(ocf as TtmValue)}`, periodEnd: ocf?.asOfPeriodEnd } : null, "Operating cash flow and capex require a shared TTM window", {
     notApplicable: financial,
     unit: "percent",
     invert: true,
@@ -194,9 +200,9 @@ export function computeRatios(input: RatioInput): RatioResult[] {
   const margin = (id: RatioId, label: string, numerator: TtmValue | null, numeratorLabel: string, notApplicable = false) => {
     const base = { id, label, group: "profitability" as const, unit: "percent" as const, formula: `${numeratorLabel} / revenue (TTM)` };
     if (notApplicable) return push({ ...base, status: "not_applicable", reason: "Not part of a bank / insurer income statement", inputs: [] });
-    if (!numerator || !revenue) return push({ ...base, status: "missing", reason: `${numeratorLabel} or revenue TTM unavailable`, inputs: [] });
+    if (!numerator || !revenue || !sameWindow(numerator, revenue)) return push({ ...base, status: "missing", reason: `${numeratorLabel} and revenue require a shared TTM window`, inputs: [] });
     if (revenue.value <= 0) return push({ ...base, status: "not_meaningful", reason: "Revenue is zero or negative", inputs: [] });
-    push({ ...base, value: numerator.value / revenue.value, inputs: [`${numeratorLabel} ${fmtPeriod(numerator)}`, `Revenue ${fmtPeriod(revenue)}`] });
+    push({ ...base, value: numerator.value / revenue.value, asOfPeriodEnd: revenue.asOfPeriodEnd, inputs: [`${numeratorLabel} ${fmtPeriod(numerator)}`, `Revenue ${fmtPeriod(revenue)}`] });
   };
   margin("gross_margin", "Gross margin", grossProfit, "Gross profit", financial && !grossProfit);
   margin("operating_margin", "Operating margin", operatingIncome, "Operating income", financial && !operatingIncome);
@@ -206,23 +212,23 @@ export function computeRatios(input: RatioInput): RatioResult[] {
 
   const equityYearAgo = equity ? latestValue(v, "total_equity", origins, new Date(Date.parse(equity.fiscalPeriodEnd) - 330 * 86_400_000).toISOString().slice(0, 10)) : undefined;
   const roeBase = { id: "roe" as const, label: "ROE (TTM)", group: "profitability" as const, unit: "percent" as const, formula: "Net income (TTM) / average equity (now and a year earlier)" };
-  if (!netIncome || !equity) push({ ...roeBase, status: "missing", reason: "Net income TTM or equity unavailable", inputs: [] });
+  if (!netIncome || !equity || netIncome.asOfPeriodEnd !== equity.fiscalPeriodEnd) push({ ...roeBase, status: "missing", reason: "Net income and equity require a shared fiscal close", inputs: [] });
   else {
     const avg = equityYearAgo ? ((equity.value as number) + (equityYearAgo.value as number)) / 2 : (equity.value as number);
     if (avg <= 0) push({ ...roeBase, status: "not_meaningful", reason: "Average equity is negative or zero", inputs: [] });
-    else push({ ...roeBase, value: netIncome.value / avg, inputs: [`Net income ${fmtPeriod(netIncome)}`, `Equity at ${equity.fiscalPeriodEnd}${equityYearAgo ? ` and ${equityYearAgo.fiscalPeriodEnd}` : ""}`] });
+    else push({ ...roeBase, value: netIncome.value / avg, asOfPeriodEnd: netIncome.asOfPeriodEnd, inputs: [`Net income ${fmtPeriod(netIncome)}`, `Equity at ${equity.fiscalPeriodEnd}${equityYearAgo ? ` and ${equityYearAgo.fiscalPeriodEnd}` : ""}`] });
   }
 
   const roicBase = { id: "roic" as const, label: "ROIC (TTM)", group: "profitability" as const, unit: "percent" as const, formula: "Operating income × (1 − effective tax rate) / (debt + equity − cash)" };
   if (financial) push({ ...roicBase, status: "not_applicable", reason: "Invested capital is not meaningful for banks and insurers", inputs: [] });
-  else if (!operatingIncome || !pretax || !tax || !debt || !equity || !cash) {
-    push({ ...roicBase, status: "missing", reason: "Operating income, tax, debt, equity or cash unavailable", inputs: [] });
+  else if (!operatingIncome || !pretax || !tax || !debt || !equity || !cash || !sameWindow(operatingIncome, pretax) || !sameWindow(operatingIncome, tax) || [debt, equity, cash].some((item) => item.fiscalPeriodEnd !== operatingIncome.asOfPeriodEnd)) {
+    push({ ...roicBase, status: "missing", reason: "Operating income, tax, debt, equity and cash require a shared fiscal close", inputs: [] });
   } else {
     const taxRate = pretax.value > 0 ? Math.min(Math.max(tax.value / pretax.value, 0), 0.5) : null;
     const invested = (debt.value as number) + (equity.value as number) - (cash.value as number);
     if (taxRate === null) push({ ...roicBase, status: "not_meaningful", reason: "Pre-tax income is zero or negative", inputs: [] });
     else if (invested <= 0) push({ ...roicBase, status: "not_meaningful", reason: "Invested capital is negative or zero", inputs: [] });
-    else push({ ...roicBase, value: (operatingIncome.value * (1 - taxRate)) / invested, inputs: [`Operating income ${fmtPeriod(operatingIncome)}`, `Tax rate ${(taxRate * 100).toFixed(1)}%`] });
+    else push({ ...roicBase, value: (operatingIncome.value * (1 - taxRate)) / invested, asOfPeriodEnd: operatingIncome.asOfPeriodEnd, inputs: [`Operating income ${fmtPeriod(operatingIncome)}`, `Tax rate ${(taxRate * 100).toFixed(1)}%`] });
   }
 
   // --- Crecimiento ---------------------------------------------------------------------------------------
@@ -231,7 +237,7 @@ export function computeRatios(input: RatioInput): RatioResult[] {
     const before = ttmYearAgo(v, item, origins, now);
     if (!now || !before) return push({ ...base, status: "missing", reason: "Needs 8 consecutive quarters", inputs: [] });
     if (before.value <= 0) return push({ ...base, status: "not_meaningful", reason: "Base period is zero or negative", inputs: [] });
-    push({ ...base, value: now.value / before.value - 1, inputs: [fmtPeriod(now), fmtPeriod(before)] });
+    push({ ...base, value: now.value / before.value - 1, asOfPeriodEnd: now.asOfPeriodEnd, inputs: [fmtPeriod(now), fmtPeriod(before)] });
   };
   growth("revenue_growth", "Revenue growth (YoY, TTM)", "revenue", revenue);
   growth("net_income_growth", "Net income growth (YoY, TTM)", "net_income", netIncome);
@@ -243,7 +249,7 @@ export function computeRatios(input: RatioInput): RatioResult[] {
   const epsBase = { id: "eps_growth" as const, label: "Diluted EPS growth (last FY)", group: "growth" as const, unit: "percent" as const, formula: "Reported diluted EPS, last fiscal year vs the prior one" };
   if (!epsNow || !epsPrev) push({ ...epsBase, status: "missing", reason: "Two annual diluted EPS values are needed", inputs: [] });
   else if ((epsPrev.value as number) <= 0) push({ ...epsBase, status: "not_meaningful", reason: "Prior-year EPS is zero or negative", inputs: [] });
-  else push({ ...epsBase, value: (epsNow.value as number) / (epsPrev.value as number) - 1, inputs: [`FY ${epsNow.fiscalYear ?? epsNow.fiscalPeriodEnd}`, `FY ${epsPrev.fiscalYear ?? epsPrev.fiscalPeriodEnd}`] });
+  else push({ ...epsBase, value: (epsNow.value as number) / (epsPrev.value as number) - 1, asOfPeriodEnd: epsNow.fiscalPeriodEnd, inputs: [`FY ${epsNow.fiscalYear ?? epsNow.fiscalPeriodEnd}`, `FY ${epsPrev.fiscalYear ?? epsPrev.fiscalPeriodEnd}`] });
 
   return results;
 }

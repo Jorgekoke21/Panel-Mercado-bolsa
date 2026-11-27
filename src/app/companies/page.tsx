@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyTable, type CompanyColumn } from "@/components/market/company-table";
@@ -50,6 +51,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
         subtitle={`${formatInteger(data.total, locale)} ${locale === "es" ? "valores" : "securities"}`}
         actions={
           <>
+            <WatchButton target={{ kind: "view", href: "/companies", title: messages.navigation.companies }} />
             <TimeRangeSelector current={range} basePath={companiesPath({ ...baseQuery, page: query.page })} ranges={["1D", "1W", "1M", "YTD", "1Y"]} />
             <DataProvenanceBadge provenance={data.provenance} />
           </>

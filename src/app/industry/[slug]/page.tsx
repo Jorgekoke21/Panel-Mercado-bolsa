@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/watchlist/watch-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,6 +63,7 @@ export default async function IndustryPage({ params, searchParams }: PageProps<"
 
         locale={locale}
         title={classificationLabel(locale, industry.name)}
+        actions={<WatchButton target={{ kind: "sector", href: industryPath(industry.slug), title: classificationLabel(locale, industry.name) }} />}
         code={`${industry.taxonomyCode} ${industry.code}`}
         crumbs={data.crumbs.slice(0, -1)}
         meta={

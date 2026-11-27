@@ -47,10 +47,11 @@ export function AppShell({
  */
 function MarketStatusBadge({ status, universeSize, locale }: { status: MarketDataStatusSummary | null; universeSize: number; locale: Locale }) {
   const messages = getMessages(locale);
+  const equityLabel = locale === "es" ? "Acciones" : "Equities";
   if (!status || status.realSecurities === 0) {
     return (
-      <Badge variant="demo" title={messages.market.marketStatusDemo}>
-        <span className="hidden xl:inline">{messages.market.marketData} ·</span> Demo
+      <Badge variant="demo" title={locale === "es" ? "Precios de acciones de demostración" : "Demo equity prices"}>
+        <span>{equityLabel} · Demo</span>
       </Badge>
     );
   }
@@ -59,8 +60,8 @@ function MarketStatusBadge({ status, universeSize, locale }: { status: MarketDat
   const state = partial ? (locale === "es" ? "parcial" : "partial") : "real";
   return (
     <Badge variant={partial ? "warning" : "official"} title={title}>
-      <span className="hidden xl:inline">{messages.market.marketData}: {state} ·</span>
-      <span className="sr-only xl:hidden">{messages.market.marketData}, {state}</span>
+      <span className="hidden xl:inline">{equityLabel} · {state} ·</span>
+      <span className="sr-only xl:hidden">{equityLabel}, {state}</span>
       <span>{universeSize > 0 ? `${status.realSecurities}/${universeSize}` : "EOD"}</span>
       <span className="hidden xl:inline">· EOD {formatDate(status.asOf, locale)}</span>
     </Badge>

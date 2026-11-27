@@ -24,6 +24,49 @@ function fixture() {
 }
 
 describe("dynamic headline localization", () => {
+  it("translates newly ingested titles and revised titles instead of reusing an older version", async () => {
+    const { provider, cache } = fixture();
+    vi.mocked(provider.translateBatch).mockImplementation(async (texts) => texts.map((text) => `ES ${text}`));
+    const [first] = await localizeHeadlines([nvidia], "es", provider, cache);
+    const revised = { ...nvidia, title: "Nvidia updates its buyback program" };
+    const [updated] = await localizeHeadlines([revised], "es", provider, cache);
+    expect(updated?.headline.title).toBe(`ES ${revised.title}`);
+    expect(updated?.headline.title).not.toBe(first?.headline.title);
+    expect(provider.translateBatch).toHaveBeenCalledTimes(2);
+  });
+
+  it("serves cached titles during an outage, then retries a new title on recovery", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const { provider, cache } = fixture();
+      await localizeHeadlines([nvidia], "es", provider, cache);
+      vi.mocked(provider.translateBatch).mockRejectedValueOnce(new Error("offline"));
+      const fresh = { ...nvidia, id: "new-event", title: "A new headline" };
+      const results = await localizeHeadlines([nvidia, fresh], "es", provider, cache);
+      expect(results.map((item) => item.headline.status)).toEqual(["translated", "fallback"]);
+      const [recovered] = await localizeHeadlines([fresh], "es", provider, cache);
+      expect(recovered?.headline.status).toBe("translated");
+    } finally { warning.mockRestore(); }
+  });
+
+  it("keeps hosted cache-only reads independent of a local translator", async () => {
+    const { provider, cache } = fixture();
+    await localizeHeadlines([nvidia], "es", provider, cache);
+    vi.mocked(provider.translateBatch).mockClear();
+    const results = await localizeHeadlines([nvidia, { ...nvidia, title: "Uncached" }], "es", provider, cache, { cacheOnly: true });
+    expect(results.map((item) => item.headline.status)).toEqual(["translated", "fallback"]);
+    expect(provider.translateBatch).not.toHaveBeenCalled();
+  });
+
+  it("checkpoints completed batches and reports storage failures to synchronization jobs", async () => {
+    const { provider, cache } = fixture();
+    const events = Array.from({ length: 25 }, (_, index) => ({ ...nvidia, id: `event:${index}` }));
+    vi.mocked(cache.putMany).mockRejectedValueOnce(new Error("storage unavailable"));
+    await expect(localizeHeadlines(events, "es", provider, cache, { requireCacheWrite: true })).rejects.toThrow("storage unavailable");
+    vi.mocked(cache.putMany).mockClear();
+    await localizeHeadlines(events, "es", provider, cache, { requireCacheWrite: true });
+    expect(vi.mocked(cache.putMany).mock.calls.map(([entries]) => entries.length)).toEqual([24, 1]);
+  });
   it("shows Spanish while preserving original metadata and reuses the persisted cache", async () => {
     const { provider, cache } = fixture();
     const [first] = await localizeHeadlines([nvidia], "es", provider, cache);

@@ -1,3 +1,7 @@
+import { EventLink } from "@/components/news/event-link";
+import { ReadingPanel } from "@/components/company/reading-panel";
+import { FinancialReading } from "@/components/company/financial-reading";
+import { getFinancialsView } from "@/services/company-fundamentals";
 import Link from "next/link";
 import { EventList } from "@/components/news/event-card";
 import { ClaimsList, MovePanel } from "@/components/news/intelligence";
@@ -33,9 +37,9 @@ function ImpactList({ items, empty, locale }: { items: ImpactItem[]; empty: stri
               {mechanismLabel(locale, i.mechanism)} · {horizonLabel(locale, i.horizon)} · {locale === "es" ? "confianza" : "conf"} {Math.round(i.confidence * 100)}
             </span>
           </div>
-          <Link href={`/news/event/${i.eventId}`} className="text-[10px] text-fg-muted hover:text-link">
+          <EventLink eventId={i.eventId} className="text-[10px] text-fg-muted hover:text-link">
             {i.eventTitle}
-          </Link>
+          </EventLink>
         </li>
       ))}
     </ul>
@@ -49,7 +53,14 @@ export default async function CompanyIntelligencePage({ params, searchParams }: 
   const now = new Date();
   const repos = getRepositories();
   const concept = (LEARN_CONCEPTS.find((c) => c.concept === query.learn)?.concept ?? "pe") as LearnConcept;
-  const [intel, learn] = await Promise.all([getCompanyIntelligence(repos, header, now, locale), getLearnCard(repos, header, concept, locale)]);
+  const question = query.read === "cash" || query.read === "margin" ? query.read : null;
+  const [intel, learn, finances] = await Promise.all([
+    getCompanyIntelligence(repos, header, now, locale),
+    getLearnCard(repos, header, concept, locale),
+    question ? getFinancialsView(repos, header.security, "annual") : null,
+  ]);
+  const es = locale === "es";
+  const base = companyPath(header.security.ticker, "ai");
   const localizedEvents = await localizeEventCards(intel.events, locale);
   const localizedTitleById = new Map(localizedEvents.map((event) => [event.id, event.headline?.language === locale ? event.headline.title : event.title]));
   const localizedMove = (move: typeof intel.move1d) => {
@@ -60,6 +71,17 @@ export default async function CompanyIntelligencePage({ params, searchParams }: 
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      <ReadingPanel locale={locale} title={es ? "Preguntas sobre las cifras de esta empresa" : "Questions about this company’s numbers"}
+        text={es ? "Explora cómo se relacionan las cifras. Cada lectura parte de los periodos disponibles y conserva su fuente." : "Explore how the metrics connect. Each explanation uses available periods and keeps its source."}
+        links={[
+          { label: es ? "¿Qué pasó con el beneficio y la caja?" : "What happened to profit and cash?", href: base + "?read=cash#guided-answer" },
+          { label: es ? "¿Cómo cambiaron ventas y margen?" : "How did sales and margin change?", href: base + "?read=margin#guided-answer" },
+          { label: es ? "Aprender un concepto" : "Learn a concept", href: base + "#company-learning" },
+        ]} />
+      {question && <div id="guided-answer" className="scroll-mt-24">
+        {finances?.columns.length ? <FinancialReading data={finances} locale={locale} currency={header.security.currency} focus={question} />
+          : <p className="rounded-card border border-border-strong p-3 text-sm text-fg-muted">{es ? "Faltan estados financieros para elaborar esta comparación." : "Financial statements are needed for this comparison."}</p>}
+      </div>}
       <Panel
         tone="ai"
         title={locale === "es" ? "Lo que importa ahora" : "What matters now"}
@@ -135,7 +157,7 @@ export default async function CompanyIntelligencePage({ params, searchParams }: 
         </Panel>
       </div>
 
-      <Panel title={messages.intelligence.learningMode} subtitle={locale === "es" ? `conceptos explicados con datos reales de ${header.security.ticker}` : `concepts explained with ${header.security.ticker}'s real data`}>
+      <Panel id="company-learning" className="scroll-mt-24" title={messages.intelligence.learningMode} subtitle={locale === "es" ? `conceptos explicados con datos reales de ${header.security.ticker}` : `concepts explained with ${header.security.ticker}'s real data`}>
         <nav className="flex flex-wrap gap-1 border-b border-border px-2.5 py-1.5" aria-label={locale === "es" ? "Conceptos" : "Concepts"}>
           {LEARN_CONCEPTS.map((c) => (
             <Link key={c.concept} href={`${companyPath(header.security.ticker, "ai")}?learn=${c.concept}`} aria-current={c.concept === concept ? "page" : undefined} className={c.concept === concept ? "rounded-[3px] border border-accent px-1.5 text-[10px] text-link" : "rounded-[3px] border border-border px-1.5 text-[10px] text-fg-secondary hover:text-link"}>

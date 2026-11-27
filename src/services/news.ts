@@ -444,12 +444,14 @@ export async function getCompanyNews(repos: Repositories, companyId: string, opt
 }
 
 /** Eventos de un grupo (sector / industria / sub-industria): directos, inferidos por clasificación e impactos. */
-export async function getGroupNews(repos: Repositories, nodes: readonly NodeKey[], options: { days?: number; now?: Date; limit?: number } = {}): Promise<EventCardVM[]> {
+export async function getGroupNews(repos: Repositories, nodes: readonly NodeKey[], options: { days?: number; now?: Date; limit?: number; directOnly?: boolean } = {}): Promise<EventCardVM[]> {
   const ctx = await getNewsWebContext(repos);
   const now = options.now ?? new Date();
   const since = new Date(now.getTime() - (options.days ?? 7) * 86_400_000).toISOString();
   const set = new Set<string>(nodes);
-  const events = (await repos.news.eventsForNodes(nodes, { since, limit: (options.limit ?? 8) * 4 })).filter((e) => relevantTo(e, set, !nodes.some((n) => n.startsWith("company:"))));
+  const events = (await repos.news.eventsForNodes(nodes, { since, limit: (options.limit ?? 8) * 4 })).filter((e) => (
+    options.directOnly ? e.links.some((link) => set.has(link.node) && link.relation === "DIRECT") : relevantTo(e, set, !nodes.some((n) => n.startsWith("company:")))
+  ));
   const ranked = events.sort((a, b) => pulseScore(b, now) - pulseScore(a, now)).slice(0, options.limit ?? 8);
   const reactions = await marketReactions(ctx, ranked, 3);
   return ranked.map((e) => toCardVM(ctx, e, reactions.get(e.id) ?? []));
