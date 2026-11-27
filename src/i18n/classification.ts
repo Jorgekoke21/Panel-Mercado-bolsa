@@ -125,6 +125,8 @@ const ES_LABELS: Record<string, string> = {
   "Semiconductors & Semiconductor Equipment": "Semiconductores y equipos para semiconductores",
   "Diversified Banks": "Bancos diversificados",
   "Consumer Staples Distribution & Retail": "Distribución y comercio minorista de consumo básico",
+  "Consumer Discretionary Distribution & Retail": "Distribución y comercio minorista de consumo discrecional",
+  "Broadline Retail": "Comercio minorista generalista",
   "Consumer Staples Merchandise Retail": "Comercio minorista de productos de consumo básico",
   "Construction Machinery & Heavy Transportation Equipment": "Maquinaria de construcción y equipos de transporte pesado",
   "Integrated Oil & Gas": "Petróleo y gas integrados",

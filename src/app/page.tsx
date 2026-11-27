@@ -12,9 +12,8 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { getRepositories } from "@/data/registry";
 import { parseTimeRange } from "@/domain/time-range";
-import type { CommodityRecord } from "@/domain/commodities";
 import { indexPath, rankingsPath, sectorPath, withRange } from "@/lib/routes";
-import { getDashboardData } from "@/services/dashboard";
+import { getDashboardCommodityContext, getDashboardData } from "@/services/dashboard";
 import { getServerMessages } from "@/i18n/server";
 import { timeRangeLabel } from "@/i18n/domain";
 import { classificationLabel } from "@/i18n/classification";
@@ -23,10 +22,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const { locale, messages } = await getServerMessages();
   const range = parseTimeRange((await searchParams).range);
   const repositories = getRepositories();
-  const commodities = repositories.commodities;
   const [data, context] = await Promise.all([
     getDashboardData(repositories, range),
-    commodities ? Promise.all(["wti", "brent", "natural-gas"].map((slug) => commodities.get(slug))) : Promise.resolve<(CommodityRecord | null)[]>([]),
+    getDashboardCommodityContext(repositories.commodities),
   ]);
   const periodLabel = locale === "es" ? "Periodo del panel" : "Dashboard period";
   const sectorsByReturn = [...data.sectors].sort(
@@ -104,7 +102,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         ))}
       </section>
 
-      {context.some((record) => record?.series) && <PublishedContext records={context.filter((record): record is CommodityRecord => record !== null)} locale={locale} />}
+      {context.some((record) => record.series) && <PublishedContext records={context} locale={locale} />}
 
       <p className="px-0.5 text-[10px] text-fg-muted">
         {locale === "es" ? "Universo: componentes actuales de " : "Universe: current constituents of the "}<Link href={indexPath(data.universe.indexSlug)} className="underline hover:text-link">{data.universe.label}</Link>. {locale === "es" ? "Las cifras sectoriales son índices sintéticos de MarketRadar ponderados por capitalización (capitalización al cierre anterior; solo capitalizaciones verificadas), no niveles oficiales de índices." : "Sector figures are MarketRadar synthetic cap-weighted indices of those constituents (previous-close caps, verified caps only), not official index levels."}

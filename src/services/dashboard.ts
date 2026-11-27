@@ -4,6 +4,8 @@ import { PRIMARY_UNIVERSE } from "@/config/universe";
 import type { BenchmarkDefinition, BenchmarkQuote } from "@/domain/market-data";
 import type { Provenance } from "@/domain/provenance";
 import type { TimeRange } from "@/domain/time-range";
+import type { CommodityRepository } from "@/data/repositories/commodity-repository";
+import type { CommodityRecord } from "@/domain/commodities";
 import { sectorPath, withRange } from "@/lib/routes";
 import { buildHeatmap, type HeatmapData } from "./heatmap";
 import { applyGroupIndexReturns, LEVEL_KIND } from "./group-index-returns";
@@ -31,6 +33,20 @@ export interface DashboardData {
   universeStats: ReturnType<typeof groupStats>;
   rankings: RankingResult[];
   marketProvenance: Provenance;
+}
+
+/** Commodity context is optional: an unavailable series must not hide equity data. */
+export async function getDashboardCommodityContext(repository?: CommodityRepository): Promise<CommodityRecord[]> {
+  if (!repository) return [];
+  const slugs = ["wti", "brent", "natural-gas"];
+  const results = await Promise.allSettled(slugs.map((slug) => repository.get(slug)));
+  return results.flatMap((result, index) => {
+    if (result.status === "rejected") {
+      console.warn(`Dashboard commodity context unavailable: ${slugs[index]}`, result.reason);
+      return [];
+    }
+    return result.value ? [result.value] : [];
+  });
 }
 
 export async function getBenchmarks(repos: Repositories, definitions: readonly BenchmarkDefinition[] = MARKET_OVERVIEW) {
