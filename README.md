@@ -22,15 +22,15 @@ npx supabase status       # copia API URL y anon key en .env.local
 npm run dev               # http://localhost:3000
 ```
 
-Los titulares dinámicos se traducen en el servidor con TranslateGemma 4B a través de Ollama, sin API de pago. El artículo original permanece en `news_articles`; `news_headline_translations` guarda solo el título de presentación en otro idioma. La primera traducción puede tardar; las siguientes vistas reutilizan la caché. Si el traductor no responde, se muestra el titular original con una marca de idioma sin impedir que se cargue World Pulse.
+Los titulares dinámicos se traducen con LibreTranslate y Argos, sin API de pago. El artículo original permanece en `news_articles`; `news_headline_translations` guarda los títulos de presentación de eventos y fuentes en cada idioma. Si falta una traducción, se muestra el original con una marca de idioma sin impedir que se cargue Pulso global.
 
 ```bash
-ollama pull translategemma:4b
-ollama serve
+docker compose -f compose.translation.yaml up -d
 npx supabase migration up --local  # en una base ya existente; no borra los datos
+npx tsx --env-file=.env.local --conditions=react-server scripts/sync/translate-headlines.ts
 ```
 
-Ollama escucha en `127.0.0.1:11434`. La primera petición carga el modelo en memoria; las siguientes se benefician de `keep_alive`. La aplicación requiere `SUPABASE_SERVICE_ROLE_KEY` únicamente en el servidor para escribir la caché; la interfaz no recibe esa clave. Cambia `HEADLINE_TRANSLATION_MODEL` al actualizar el modelo para invalidar traducciones anteriores. La interfaz del proveedor admite otros traductores sin modificar el News Engine. LibreTranslate y Argos siguen disponibles como alternativa más ligera mediante `docker compose -f compose.translation.yaml up -d` y las variables de `.env.example`.
+LibreTranslate escucha en `127.0.0.1:5000`. En Vercel, configura `HEADLINE_TRANSLATION_MODE=cache-only`, `HEADLINE_TRANSLATION_PROVIDER=libretranslate` y `HEADLINE_TRANSLATION_VERSION=libretranslate-1.9.6-argos-finance-2`. La web lee la caché con la clave pública de Supabase. El trabajo «Translate MarketRadar headlines» escribe traducciones con la clave de servicio de GitHub Actions, después de la ingesta y cada hora. Vercel y Actions deben usar la misma base, proveedor y versión. La base local es independiente: traducir en local no actualiza producción. Ollama sigue disponible como alternativa explícita mediante las variables de `.env.example`.
 
 Datos reales (requiere `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`):
 
