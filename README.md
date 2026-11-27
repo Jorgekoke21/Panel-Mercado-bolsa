@@ -32,6 +32,8 @@ npx tsx --env-file=.env.local --conditions=react-server scripts/sync/translate-h
 
 LibreTranslate escucha en `127.0.0.1:5000`. En Vercel, configura `HEADLINE_TRANSLATION_MODE=cache-only`, `HEADLINE_TRANSLATION_PROVIDER=libretranslate` y `HEADLINE_TRANSLATION_VERSION=libretranslate-1.9.6-argos-finance-2`. La web lee la caché con la clave pública de Supabase. El trabajo «Translate MarketRadar headlines» escribe traducciones con la clave de servicio de GitHub Actions, después de la ingesta y cada hora. Vercel y Actions deben usar la misma base, proveedor y versión. La base local es independiente: traducir en local no actualiza producción. Ollama sigue disponible como alternativa explícita mediante las variables de `.env.example`.
 
+Cada ejecución habitual procesa hasta 1.000 títulos pendientes por idioma. Para completar una instalación con un histórico sin traducir, ejecuta manualmente ese trabajo con `limit=10000`. Las traducciones se guardan por lotes, por lo que un corte conserva el progreso y la siguiente ejecución continúa con las pendientes.
+
 Datos reales (requiere `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`):
 
 ```bash

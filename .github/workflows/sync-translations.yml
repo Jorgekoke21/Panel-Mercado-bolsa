@@ -8,6 +8,12 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Headlines per locale (up to 10000 for the initial backfill)'
+        required: false
+        default: 1000
+        type: number
 
 permissions:
   contents: read
@@ -20,11 +26,11 @@ jobs:
   translate:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     env:
       SUPABASE_URL: ${{ secrets.MARKETRADAR_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MARKETRADAR_SUPABASE_SERVICE_KEY }}
-      HEADLINE_TRANSLATION_LIMIT: '1000'
+      HEADLINE_TRANSLATION_LIMIT: ${{ inputs.limit || '1000' }}
       HEADLINE_TRANSLATION_PROVIDER: libretranslate
       HEADLINE_TRANSLATION_URL: http://127.0.0.1:5000
       HEADLINE_TRANSLATION_VERSION: libretranslate-1.9.6-argos-finance-2

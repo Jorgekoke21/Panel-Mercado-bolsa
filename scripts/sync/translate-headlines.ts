@@ -42,7 +42,7 @@ async function main() {
     }
   }
   const requestedLimit = Number(process.env.HEADLINE_TRANSLATION_LIMIT || 24);
-  if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 1000) throw new Error("HEADLINE_TRANSLATION_LIMIT must be between 1 and 1000");
+  if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 10000) throw new Error("HEADLINE_TRANSLATION_LIMIT must be between 1 and 10000");
   let pendingCount = 0;
   let failures = 0;
   for (const locale of ["es", "en"] as const) {
