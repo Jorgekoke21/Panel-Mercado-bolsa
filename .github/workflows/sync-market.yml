@@ -16,7 +16,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # Allow a full price refresh while staying below the 50-minute sync lease.
+    timeout-minutes: 48
     env:
       SUPABASE_URL: ${{ secrets.MARKETRADAR_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MARKETRADAR_SUPABASE_SERVICE_KEY }}
